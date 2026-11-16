@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PaketController;
 
 // Halaman cek resi publik
 Route::get('/', function () {
@@ -36,7 +37,17 @@ Route::get('/admin/dashboard', function () {
     return view('admin.dashboard');
 })->middleware('auth')->name('admin.dashboard');
 
-// Dashboard Manajer (sementara untuk pengujian route)
+// Input Paket Admin
+Route::get('/admin/paket/create', [PaketController::class, 'create'])
+    ->middleware('auth')
+    ->name('admin.paket.create');
+
+// Proses penyimpanan paket Admin
+Route::post('/admin/paket', [PaketController::class, 'store'])
+    ->middleware('auth')
+    ->name('admin.paket.store');
+
+// Dashboard Manajer
 Route::get('/manajer/dashboard', function () {
     abort_unless(
         auth()->user()->role?->nama_role === 'Manajer',

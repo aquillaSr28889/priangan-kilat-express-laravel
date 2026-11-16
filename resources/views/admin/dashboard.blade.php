@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -343,7 +342,7 @@
 
         <nav class="nav-menu">
             <a href="{{ route('admin.dashboard') }}" class="active">Dashboard</a>
-            <a href="#">Paket</a>
+            <a href="{{ route('admin.paket.create') }}">Paket</a>
             <a href="#">Pelanggan</a>
             <a href="#">Kurir</a>
             <a href="#">Penugasan</a>
@@ -434,24 +433,28 @@
                                 <td>Bandung</td>
                                 <td>Transit</td>
                             </tr>
+
                             <tr>
                                 <td>PKE-261113-0002</td>
                                 <td>Siti Aminah</td>
                                 <td>Garut</td>
                                 <td>Dikirim</td>
                             </tr>
+
                             <tr>
                                 <td>PKE-261113-0003</td>
                                 <td>Budi Santoso</td>
                                 <td>Cimahi</td>
                                 <td>Diterima</td>
                             </tr>
+
                             <tr>
                                 <td>PKE-261113-0004</td>
                                 <td>Rina Putri</td>
                                 <td>Sumedang</td>
                                 <td>Gagal Kirim</td>
                             </tr>
+
                             <tr>
                                 <td>PKE-261113-0005</td>
                                 <td>Dewi Lestari</td>
@@ -472,7 +475,8 @@
 
                 <div class="quick-access">
 
-                    <a href="#" class="quick-link">
+                    <!-- INPUT PAKET -->
+                    <a href="{{ route('admin.paket.create') }}" class="quick-link">
                         <div>
                             <h4>Input paket baru</h4>
                             <p>Catat kiriman di loket</p>

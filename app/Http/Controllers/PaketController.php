@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Paket;
 use App\Models\Tarif;
+use App\Services\RiwayatPaketService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,24 @@ class PaketController extends Controller
             403,
             'Akses ditolak. Halaman ini hanya untuk Admin.'
         );
+    }
+
+    /**
+     * Menampilkan seluruh data paket.
+     */
+    public function index()
+    {
+        $this->pastikanAdmin();
+
+        $pakets = Paket::with('kurir')
+            ->latest()
+            ->paginate(10);
+
+        $tarifs = Tarif::where('aktif', true)
+            ->orderBy('zona')
+            ->get();
+
+        return view('admin.paket.index', compact('pakets', 'tarifs'));
     }
 
     /**
@@ -98,8 +117,6 @@ class PaketController extends Controller
 
         /*
          * Mencoba mengambil zona melalui API Pusat Wilayah.
-         * Jika API gagal atau kota tidak ditemukan, Admin
-         * harus memilih zona secara manual.
          */
         $zona = null;
         $zonaManual = false;
@@ -113,7 +130,7 @@ class PaketController extends Controller
                     ->withHeaders([
                         'X-API-Key' => $apiKey,
                     ])
-                    ->get(rtrim($apiUrl, '/') . '/ekspedisi/wilayah', [
+                    ->get(rtrim($apiUrl, '/') . '/wilayah', [
                         'kota' => $validated['kota_tujuan'],
                     ]);
 
@@ -145,7 +162,7 @@ class PaketController extends Controller
             $zonaManual = true;
         }
 
-        // Ambil tarif aktif dari database.
+        // Mengambil tarif aktif dari database.
         $tarif = Tarif::where('zona', $zona)
             ->where('aktif', true)
             ->first();
@@ -159,17 +176,20 @@ class PaketController extends Controller
         }
 
         // Berat dibulatkan ke atas dengan minimum 1 kg.
-        $beratTagihan = max(1, (int) ceil((float) $validated['berat']));
+        $beratTagihan = max(
+            1,
+            (int) ceil((float) $validated['berat'])
+        );
 
         // Menghitung ongkir berdasarkan tarif zona.
         $ongkir = (float) $tarif->tarif_per_kg * $beratTagihan;
 
-        // Express mendapatkan tambahan 50%.
+        // Express mendapatkan tambahan biaya 50%.
         if ($validated['jenis_layanan'] === 'Express') {
             $ongkir *= 1.5;
         }
 
-        // Menghitung biaya COD jika digunakan.
+        // Menghitung biaya COD.
         $nominalCod = $validated['jenis_pembayaran'] === 'COD'
             ? (float) $validated['nominal_cod']
             : 0;
@@ -186,11 +206,10 @@ class PaketController extends Controller
             $paket = DB::transaction(function () use (
                 $validated,
                 $zona,
-                $zonaManual,
-                $beratTagihan,
                 $ongkir,
                 $biayaCod,
-                $nominalCod,
+                $nominalCod
+                ,
                 $totalBayar
             ) {
                 // Membuat nomor resi dengan urutan harian.
@@ -223,7 +242,8 @@ class PaketController extends Controller
                     STR_PAD_LEFT
                 );
 
-                return Paket::create([
+                // Menyimpan data paket.
+                $paket = Paket::create([
                     'nomor_resi' => $nomorResi,
                     'nama_pengirim' => $validated['nama_pengirim'],
                     'telepon_pengirim' => $validated['telepon_pengirim'],
@@ -242,10 +262,19 @@ class PaketController extends Controller
                     'total_bayar' => $totalBayar,
                     'status' => 'Diterima',
                 ]);
+
+                // Membuat riwayat perjalanan otomatis melalui service.
+                app(RiwayatPaketService::class)->buatRiwayat(
+                    $paket,
+                    Auth::id()
+                );
+
+                return $paket;
             });
 
+            // Kembali ke halaman Data Paket.
             return redirect()
-                ->route('admin.paket.create')
+                ->route('admin.paket.index')
                 ->with('success', 'Paket berhasil disimpan.')
                 ->with('nomor_resi', $paket->nomor_resi)
                 ->with('zona_manual', $zonaManual);

@@ -1,59 +1,265 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PRIANGAN KILAT EXPRESS (PKE)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Priangan Kilat Express (PKE)** merupakan aplikasi web Sistem Informasi Manajemen Ekspedisi berbasis Laravel yang digunakan untuk mengelola kegiatan operasional pengiriman barang.
 
-## About Laravel
+Aplikasi ini menyediakan pengelolaan data paket, pelanggan, kurir, penugasan pengiriman, setoran COD, tarif pengiriman, laporan, serta pelacakan paket berdasarkan nomor resi.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Teknologi yang Digunakan
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **PHP:** 8.2 atau lebih baru
+- **Framework:** Laravel 12
+- **Database:** MySQL / MariaDB
+- **Frontend:** Blade, Vite, Tailwind CSS, dan JavaScript
+- **ORM:** Laravel Eloquent
+- **Autentikasi:** Session Authentication
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur Aplikasi
 
-## Learning Laravel
+### 1. Fitur Umum
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- Login dan logout pengguna.
+- Halaman pelacakan paket untuk publik.
+- Pencarian status pengiriman menggunakan nomor resi.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Hak Akses Admin
 
-## Laravel Sponsors
+- Dashboard Admin.
+- Input dan pengelolaan data paket.
+- Pengelolaan data pelanggan.
+- Pengelolaan data kurir, termasuk status aktif dan nonaktif.
+- Penugasan paket kepada kurir.
+- Pencatatan setoran COD.
+- Import data kurir, pelanggan, dan paket melalui file CSV.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 3. Hak Akses Manajer
 
-### Premium Partners
+- Dashboard Manajer.
+- Melihat dan memperbarui tarif pengiriman.
+- Melihat laporan pengiriman.
+- Melihat rekap setoran COD.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+**Catatan:** Hak akses setiap halaman mengikuti pemeriksaan role pada aplikasi. Menyembunyikan menu saja tidak cukup untuk mengamankan suatu fitur.
 
-## Contributing
+## Persyaratan Sistem
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Sebelum menjalankan aplikasi, pastikan perangkat telah memiliki:
 
-## Code of Conduct
+1. PHP versi 8.2 atau lebih baru.
+2. Composer.
+3. MySQL atau MariaDB.
+4. Node.js dan NPM.
+5. Git untuk pengelolaan versi (opsional).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Laragon dapat digunakan sebagai lingkungan pengembangan lokal pada Windows.
 
-## Security Vulnerabilities
+## Instalasi dan Konfigurasi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 1. Menyiapkan Project
 
-## License
+Letakkan folder project di direktori web Laragon, misalnya:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```text
+C:\laragon\www\pke-laravel
+```
+
+Buka terminal pada direktori project tersebut.
+
+### 2. Menginstal Dependency PHP
+
+Jalankan perintah:
+
+```bash
+composer install
+```
+
+### 3. Menyiapkan File Environment
+
+Jika file `.env` belum tersedia, salin file `.env.example` menjadi `.env` menggunakan perintah:
+
+```bash
+copy .env.example .env
+```
+
+Kemudian buat application key:
+
+```bash
+php artisan key:generate
+```
+
+### 4. Membuat Database
+
+Buat database MySQL baru melalui phpMyAdmin atau HeidiSQL.
+
+Contoh nama database:
+
+```text
+pke_laravel
+```
+
+Selanjutnya, sesuaikan konfigurasi database pada file `.env`:
+
+```env
+APP_NAME="Priangan Kilat Express"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://pke-laravel.test
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=pke_laravel
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Sesuaikan `APP_URL`, nama database, username, dan password berdasarkan konfigurasi Laragon masing-masing.
+
+### 5. Menjalankan Migration dan Seeder
+
+Jalankan:
+
+```bash
+php artisan migrate --seed
+```
+
+Perintah tersebut akan membuat tabel berdasarkan file migration dan menjalankan data awal yang terdaftar pada `DatabaseSeeder`, termasuk role serta akun awal Admin dan Manajer apabila seeder terkait telah didaftarkan.
+
+**Informasi akun:**
+
+Akun awal dibuat melalui `AdminManajerSeeder`. Informasi password tidak dicantumkan dalam dokumentasi ini. Periksa konfigurasi seeder pada lingkungan lokal atau gunakan mekanisme reset password yang tersedia.
+
+Ganti password awal sebelum aplikasi digunakan pada lingkungan nyata.
+
+### 6. Menginstal Dependency Frontend
+
+Jalankan:
+
+```bash
+npm install
+```
+
+Untuk membuat aset frontend:
+
+```bash
+npm run build
+```
+
+Selama proses pengembangan tampilan, gunakan:
+
+```bash
+npm run dev
+```
+
+### 7. Menjalankan Aplikasi
+
+Jalankan aplikasi menggunakan perintah:
+
+```bash
+php artisan serve
+```
+
+Buka alamat berikut melalui browser:
+
+[http://127.0.0.1:8000](http://127.0.0.1:8000)
+
+Jika menggunakan virtual host Laragon, buka alamat sesuai konfigurasi `APP_URL`.
+
+## Perintah yang Sering Digunakan
+
+| Perintah | Fungsi |
+|---|---|
+| `php artisan route:list` | Melihat daftar route |
+| `php artisan migrate:status` | Melihat status migration |
+| `php artisan migrate` | Menjalankan migration |
+| `php artisan optimize:clear` | Membersihkan cache aplikasi |
+| `php artisan test` | Menjalankan pengujian aplikasi |
+
+## Struktur Folder Penting
+
+```text
+pke-laravel/
+│
+├── app/
+│   ├── Http/
+│   │   └── Controllers/     # Controller aplikasi
+│   ├── Models/              # Model Eloquent
+│   └── Services/            # Logika layanan aplikasi
+│
+├── database/
+│   ├── migrations/          # Struktur tabel database
+│   └── seeders/             # Data awal aplikasi
+│
+├── resources/
+│   └── views/
+│       ├── admin/           # Halaman Admin
+│       ├── manajer/         # Halaman Manajer
+│       └── public/           # Halaman publik dan tracking
+│
+├── routes/
+│   └── web.php              # Route aplikasi web
+│
+├── .env.example
+├── composer.json
+├── package.json
+└── README.md
+```
+
+## Konfigurasi Integrasi Layanan Wilayah
+
+Apabila fitur layanan API wilayah digunakan, alamat layanan dan API key disimpan pada file `.env` lokal menggunakan variabel konfigurasi yang dibaca oleh aplikasi.
+
+Contoh:
+
+```env
+LAYANAN_URL=
+LAYANAN_API_KEY=
+```
+
+Isi nilai konfigurasi sesuai dokumentasi dan kredensial layanan yang digunakan.
+
+**Penting:** Jangan menuliskan API key asli, password, atau kredensial database ke dalam README, source code yang dipublikasikan, maupun repository Git.
+
+## Catatan Keamanan dan Git
+
+- Jangan mengunggah file `.env` ke repository.
+- Jangan menyimpan password dan API key asli di dalam source code.
+- Pastikan `.env` tercantum dalam `.gitignore`.
+- Gunakan `.env.example` untuk memberikan contoh konfigurasi tanpa informasi rahasia.
+- Periksa perubahan sebelum melakukan commit menggunakan `git status` dan `git diff`.
+- Jangan menggunakan `git add .env` atau memaksa file rahasia masuk ke repository.
+
+## Status Integrasi Android
+
+Aplikasi web Laravel PKE direncanakan menjadi backend dan sumber data untuk aplikasi Android Kurir PKE.
+
+Integrasi Android dengan Laravel direncanakan menggunakan REST API agar aplikasi Android dapat mengambil dan memperbarui data melalui backend.
+
+Beberapa data yang direncanakan untuk diintegrasikan meliputi:
+
+- Autentikasi akun kurir.
+- Identitas dan profil kurir.
+- Daftar dan detail paket.
+- Status pengiriman.
+- Riwayat pengantaran.
+- Data setoran COD.
+
+Integrasi tersebut perlu diuji setelah endpoint API dan mekanisme autentikasi Android tersedia.
+
+**Catatan:** Route pada `routes/web.php` merupakan route web dan tidak otomatis menjadi REST API untuk aplikasi Android.
+
+## Informasi Proyek
+
+| Keterangan | Informasi |
+|---|---|
+| Nama Proyek | Priangan Kilat Express (PKE) |
+| Jenis Aplikasi | Sistem Informasi Manajemen Ekspedisi |
+| Platform | Web |
+| Framework | Laravel 12 |
+| Bahasa Pemrograman | PHP |
+| Database | MySQL / MariaDB |
+| Frontend | Blade, Tailwind CSS, JavaScript |
+
+---
+
+**Priangan Kilat Express (PKE)**
+*Sistem Informasi Manajemen Ekspedisi Berbasis Web*

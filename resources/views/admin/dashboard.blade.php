@@ -99,6 +99,35 @@
             color: #c4d1df;
         }
 
+        /* TOMBOL LOGOUT */
+        .navbar-account {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            border: 1px solid #d95364;
+            background: transparent;
+            color: white;
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #d95364;
+        }
+
         /* KONTEN */
         .main-content {
             padding: 28px 32px 35px;
@@ -322,6 +351,20 @@
             .content-card {
                 padding: 17px;
             }
+
+            .navbar-account {
+                margin-left: auto;
+                gap: 6px;
+            }
+
+            .profile {
+                min-width: auto;
+                padding: 8px 10px;
+            }
+
+            .logout-btn {
+                padding: 9px 10px;
+            }
         }
     </style>
 </head>
@@ -342,16 +385,32 @@
 
         <nav class="nav-menu">
             <a href="{{ route('admin.dashboard') }}" class="active">Dashboard</a>
-            <a href="{{ route('admin.paket.create') }}">Paket</a>
-            <a href="#">Pelanggan</a>
-            <a href="#">Kurir</a>
-            <a href="#">Penugasan</a>
-            <a href="#">Setoran COD</a>
+           <a href="{{ route('admin.paket.index') }}">Paket</a>
+            <a href="{{ route('admin.pelanggan.index') }}">Pelanggan</a>
+            <a href="{{ route('admin.kurir.index') }}">Kurir</a>
+            <a href="{{ route('admin.penugasan.index') }}">Penugasan</a>
+            <a href="{{ route('admin.penugasan.index') }}">Setoran COD</a>
         </nav>
 
-        <div class="profile">
-            <strong>ADMIN</strong>
-            <span>{{ auth()->user()->name ?? 'Administrator' }}</span>
+        <div class="navbar-account">
+
+            <div class="profile">
+                <strong>ADMIN</strong>
+                <span>{{ auth()->user()->name ?? 'Administrator' }}</span>
+            </div>
+
+            <form action="{{ route('logout') }}" method="POST" class="logout-form">
+                @csrf
+
+                <button
+                    type="submit"
+                    class="logout-btn"
+                    onclick="return confirm('Yakin ingin keluar dari akun Admin?')"
+                >
+                    Keluar
+                </button>
+            </form>
+
         </div>
 
     </header>
@@ -371,7 +430,7 @@
                 <div class="stat-line blue"></div>
                 <div class="stat-info">
                     <p>Paket Masuk Hari Ini</p>
-                    <h2>24</h2>
+                    <h2>{{ number_format($paketMasukHariIni) }}</h2>
                     <small>Berdasarkan tanggal input</small>
                 </div>
             </div>
@@ -380,8 +439,8 @@
                 <div class="stat-line orange"></div>
                 <div class="stat-info">
                     <p>Menunggu Penugasan</p>
-                    <h2>08</h2>
-                    <small>Status Transit</small>
+                    <h2>{{ number_format($menungguPenugasan) }}</h2>
+                    <small>Belum memiliki kurir</small>
                 </div>
             </div>
 
@@ -389,7 +448,7 @@
                 <div class="stat-line navy"></div>
                 <div class="stat-info">
                     <p>Sedang Dibawa Kurir</p>
-                    <h2>12</h2>
+                    <h2>{{ number_format($sedangDibawaKurir) }}</h2>
                     <small>Status Dikirim</small>
                 </div>
             </div>
@@ -398,8 +457,8 @@
                 <div class="stat-line red"></div>
                 <div class="stat-info">
                     <p>Perlu Verifikasi</p>
-                    <h2>03</h2>
-                    <small>Data berat belum lengkap</small>
+                    <h2>{{ number_format($perluVerifikasi) }}</h2>
+                    <small>Data berat perlu diverifikasi</small>
                 </div>
             </div>
 
@@ -427,40 +486,20 @@
                         </thead>
 
                         <tbody>
-                            <tr>
-                                <td>PKE-261113-0001</td>
-                                <td>Andi Saputra</td>
-                                <td>Bandung</td>
-                                <td>Transit</td>
-                            </tr>
-
-                            <tr>
-                                <td>PKE-261113-0002</td>
-                                <td>Siti Aminah</td>
-                                <td>Garut</td>
-                                <td>Dikirim</td>
-                            </tr>
-
-                            <tr>
-                                <td>PKE-261113-0003</td>
-                                <td>Budi Santoso</td>
-                                <td>Cimahi</td>
-                                <td>Diterima</td>
-                            </tr>
-
-                            <tr>
-                                <td>PKE-261113-0004</td>
-                                <td>Rina Putri</td>
-                                <td>Sumedang</td>
-                                <td>Gagal Kirim</td>
-                            </tr>
-
-                            <tr>
-                                <td>PKE-261113-0005</td>
-                                <td>Dewi Lestari</td>
-                                <td>Tasikmalaya</td>
-                                <td>Terkirim</td>
-                            </tr>
+                            @forelse($paketTerbaru as $paket)
+                                <tr>
+                                    <td>{{ $paket->nomor_resi }}</td>
+                                    <td>{{ $paket->nama_penerima }}</td>
+                                    <td>{{ $paket->kota_tujuan }}</td>
+                                    <td>{{ $paket->status }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" style="text-align:center;">
+                                        Belum ada data paket.
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -476,7 +515,7 @@
                 <div class="quick-access">
 
                     <!-- INPUT PAKET -->
-                    <a href="{{ route('admin.paket.create') }}" class="quick-link">
+                   <a href="{{ route('admin.paket.create') }}" class="quick-link">
                         <div>
                             <h4>Input paket baru</h4>
                             <p>Catat kiriman di loket</p>
@@ -484,15 +523,17 @@
                         <span class="arrow">›</span>
                     </a>
 
-                    <a href="#" class="quick-link">
+                    <!-- PENUGASAN KURIR -->
+                    <a href="{{ route('admin.penugasan.index') }}" class="quick-link">
                         <div>
                             <h4>Penugasan kurir</h4>
-                            <p>Pilih paket Transit</p>
+                            <p>Pilih paket yang akan ditugaskan</p>
                         </div>
                         <span class="arrow">›</span>
                     </a>
 
-                    <a href="#" class="quick-link">
+                    <!-- SETORAN COD -->
+                    <a href="{{ route('admin.penugasan.index') }}" class="quick-link">
                         <div>
                             <h4>Setoran COD</h4>
                             <p>Catat setoran per paket</p>
@@ -500,7 +541,8 @@
                         <span class="arrow">›</span>
                     </a>
 
-                    <a href="#" class="quick-link">
+                    <!-- DATA PELANGGAN DAN KURIR -->
+                    <a href="{{ route('admin.pelanggan.index') }}" class="quick-link">
                         <div>
                             <h4>Data pelanggan & kurir</h4>
                             <p>Tambah atau ubah data</p>

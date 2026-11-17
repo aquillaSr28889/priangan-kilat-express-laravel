@@ -398,8 +398,8 @@
 
         <nav class="nav-menu">
             <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-            <a href="{{ route('admin.paket.create') }}" class="active">Paket</a>
-            <a href="#">Pelanggan</a>
+            <a href="{{ route('admin.paket.index') }}" class="active">Paket</a>
+            <a href="{{ route('admin.pelanggan.index') }}">Pelanggan</a>
             <a href="#">Kurir</a>
             <a href="#">Penugasan</a>
             <a href="#">Setoran COD</a>

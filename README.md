@@ -1,467 +1,510 @@
 # PRIANGAN KILAT EXPRESS (PKE)
 
-**Priangan Kilat Express (PKE)** merupakan Sistem Informasi Manajemen Ekspedisi yang dikembangkan untuk membantu pengelolaan kegiatan operasional pengiriman barang secara terintegrasi.
+**Sistem Informasi Manajemen Ekspedisi Berbasis Web dan Android**
 
-Sistem ini terdiri dari aplikasi web dan aplikasi Android Kurir. Aplikasi web digunakan oleh Admin dan Manajer untuk mengelola data serta memantau kegiatan operasional ekspedisi, sedangkan aplikasi Android digunakan oleh Kurir untuk menerima informasi paket dan memperbarui status pengiriman.
+Repository: [aquillaSr28889/priangan-kilat-express-laravel](https://github.com/aquillaSr28889/priangan-kilat-express-laravel)
 
-Kedua aplikasi terhubung melalui REST API dengan Laravel sebagai backend utama dan MySQL sebagai database penyimpanan data.
+---
 
-## Teknologi yang Digunakan
+# 1. Ringkasan
 
-### 1. Aplikasi Web
+Priangan Kilat Express (PKE) merupakan sistem informasi manajemen ekspedisi yang dikembangkan untuk membantu proses operasional pengiriman paket, mulai dari pencatatan paket masuk, perhitungan ongkos kirim, pengelolaan pelanggan dan kurir, penugasan pengiriman, hingga pencatatan setoran COD.
 
-- **Bahasa Pemrograman:** PHP 8.2 atau lebih baru.
-- **Framework:** Laravel 12.
-- **Database:** MySQL.
-- **Frontend:** HTML, CSS, Bootstrap 5, JavaScript, dan Blade Template.
-- **ORM:** Laravel Eloquent.
-- **Autentikasi Web:** Laravel Session Authentication.
-- **Autentikasi API:** Laravel Sanctum.
+Sistem ini terdiri dari website berbasis Laravel yang digunakan oleh Admin dan Manajer, serta aplikasi Android yang digunakan oleh Kurir. Kedua aplikasi terhubung melalui REST API dan menggunakan database MySQL yang sama.
 
-### 2. Aplikasi Android Kurir
+Pengembangan sistem ini bertujuan untuk menggantikan proses pencatatan manual agar pengelolaan pengiriman lebih terstruktur, mengurangi kesalahan nomor resi, mengotomatisasi perhitungan ongkos kirim, membatasi jumlah paket yang dibawa kurir, serta mempermudah pemantauan status pengiriman dan pencatatan setoran COD.
 
-- **Bahasa Pemrograman:** Kotlin.
-- **Layout:** XML.
-- **Komunikasi API:** Retrofit.
-- **Format Pertukaran Data:** JSON.
-- **Backend:** Laravel REST API.
+Sistem memiliki tiga jenis pengguna utama:
 
-### 3. Perangkat Pengembangan
+1. **Admin:** Mengelola data pelanggan, kurir, paket, penugasan, import CSV, dan pencatatan setoran COD.
+2. **Manajer:** Mengelola tarif pengiriman berdasarkan zona serta melihat laporan pengiriman, pendapatan, dan rekap COD.
+3. **Kurir:** Mengakses paket yang ditugaskan melalui aplikasi Android, memperbarui status pengiriman, melihat riwayat pengantaran, dan memantau COD.
 
-- Visual Studio Code.
-- Android Studio.
-- Laragon.
-- Composer.
-- Node.js dan NPM.
-- MySQL.
-- Postman.
+Pelanggan juga dapat melakukan pengecekan status pengiriman menggunakan nomor resi melalui halaman tracking publik tanpa harus login.
 
-## Fitur Aplikasi
+# 2. Teknologi
 
-### 1. Fitur Umum
+Teknologi yang digunakan dalam pengembangan sistem Priangan Kilat Express:
 
-- Login dan logout pengguna.
-- Pelacakan paket secara publik menggunakan nomor resi.
-- Pencarian informasi dan status pengiriman paket.
-- Pengelolaan data pengiriman secara terpusat.
+- **Bahasa Pemrograman Backend:** PHP 8.2.12.
+- **Framework Backend:** Laravel 12.72.0, digunakan untuk mengelola proses bisnis, autentikasi, routing, controller, dan komunikasi dengan database.
+- **Database:** MySQL, digunakan untuk menyimpan data pengguna, pelanggan, kurir, paket, tarif, riwayat pengiriman, dan setoran COD.
+- **ORM:** Laravel Eloquent, digunakan untuk mengelola hubungan dan operasi data pada database.
+- **Frontend Web:** Blade Template, HTML, CSS, dan JavaScript untuk membangun antarmuka website.
+- **REST API:** Digunakan sebagai penghubung antara website Laravel dengan aplikasi Android kurir.
+- **Autentikasi API:** Laravel Sanctum, digunakan untuk autentikasi kurir menggunakan bearer token.
+- **Aplikasi Android:** Kotlin dan XML, digunakan untuk membangun aplikasi operasional kurir.
+- **Komunikasi Android:** Retrofit, digunakan untuk mengirim dan menerima data dari REST API Laravel.
+- **Lingkungan Pengembangan:** Laragon, Visual Studio Code, dan Android Studio.
+- **Pengujian API:** Postman.
 
-### 2. Hak Akses Admin
+# 3. Cara Menjalankan Server
 
-Admin bertanggung jawab terhadap pengelolaan operasional utama ekspedisi.
+Berikut langkah-langkah untuk menjalankan website Priangan Kilat Express di komputer lokal.
 
-Fitur yang tersedia:
+### 1. Persiapan database
 
-- Dashboard Admin untuk melihat ringkasan operasional.
-- Input dan pengelolaan data paket.
-- Pengelolaan data pelanggan.
-- Pengelolaan data kurir.
-- Mengaktifkan dan menonaktifkan akun kurir.
-- Penugasan paket kepada kurir.
-- Pencatatan dan pengelolaan setoran COD.
-- Import data kurir, pelanggan, dan paket melalui file CSV.
-- Pemantauan informasi dan status paket.
+- Buka aplikasi Laragon.
+- Klik **Start All** untuk menjalankan layanan yang diperlukan.
+- Buka phpMyAdmin atau pengelola database MySQL.
+- Buat database baru untuk proyek PKE.
+- Sesuaikan nama database dengan konfigurasi pada file `.env`.
 
-### 3. Hak Akses Manajer
+### 2. Clone repository
 
-Manajer bertanggung jawab terhadap pemantauan dan evaluasi kegiatan operasional ekspedisi.
+Buka terminal atau Command Prompt, kemudian jalankan:
 
-Fitur yang tersedia:
-
-- Dashboard Manajer.
-- Melihat ringkasan jumlah paket dan pendapatan.
-- Melihat status pengiriman paket.
-- Melihat dan memperbarui tarif pengiriman.
-- Melihat laporan pengiriman berdasarkan periode.
-- Melihat rekap pendapatan pengiriman.
-- Melihat rekap setoran COD.
-- Memantau jumlah COD yang belum disetorkan.
-
-### 4. Hak Akses Kurir (Aplikasi Android)
-
-Kurir menggunakan aplikasi Android untuk menjalankan kegiatan pengantaran paket.
-
-Fitur yang tersedia:
-
-- Login menggunakan kode kurir dan password.
-- Mengganti password akun kurir.
-- Melihat daftar paket yang ditugaskan.
-- Melihat detail informasi paket.
-- Memperbarui status pengiriman.
-- Melihat riwayat pengantaran.
-- Melihat data COD.
-
-### 5. Integrasi Web dan Android
-
-Aplikasi web dan Android terhubung menggunakan REST API dengan Laravel sebagai backend utama.
-
-Proses integrasi meliputi:
-
-1. Admin melakukan penugasan paket kepada kurir melalui aplikasi web.
-2. Data paket yang ditugaskan tersimpan pada database Laravel.
-3. Kurir login melalui aplikasi Android menggunakan akun yang telah terdaftar.
-4. Aplikasi Android mengambil data paket melalui REST API.
-5. Kurir memperbarui status pengiriman melalui aplikasi Android.
-6. Perubahan status dikirim ke backend Laravel dan disimpan ke database.
-7. Admin dan Manajer dapat memantau perubahan data melalui aplikasi web.
-
-Autentikasi API menggunakan Laravel Sanctum dengan token untuk membatasi akses berdasarkan akun kurir.
-
-**Catatan:** Setiap pengguna memiliki hak akses sesuai dengan perannya. Pemeriksaan hak akses dilakukan pada backend, bukan hanya dengan menyembunyikan menu pada tampilan aplikasi.
-
-## Alur Status Pengiriman
-
-Status pengiriman digunakan untuk memantau proses perjalanan paket.
-
-Status yang digunakan dalam sistem meliputi:
-
-- Diterima.
-- Menunggu Penugasan.
-- Transit.
-- Dikirim.
-- Terkirim.
-- Diterima.
-- Gagal Kirim.
-- Retur.
-
-Perubahan status mengikuti proses operasional dan aturan yang diterapkan pada aplikasi.
-
-## Persyaratan Sistem
-
-Sebelum menjalankan aplikasi, pastikan perangkat telah memiliki:
-
-1. PHP versi 8.2 atau lebih baru.
-2. Composer.
-3. MySQL.
-4. Node.js dan NPM.
-5. Laragon atau lingkungan server PHP lainnya.
-6. Android Studio untuk menjalankan dan mengembangkan aplikasi Android.
-7. Visual Studio Code atau editor kode lainnya.
-
-Laragon digunakan sebagai lingkungan pengembangan lokal pada Windows.
-
-## Instalasi dan Konfigurasi Aplikasi Web
-
-### 1. Menyiapkan Project
-
-Letakkan folder proyek Laravel pada direktori web Laragon.
-
-Contoh lokasi:
-
-```text
-C:\laragon\www\pke-laravel
+```bash
+git clone https://github.com/aquillaSr28889/priangan-kilat-express-laravel.git
 ```
 
-Buka terminal pada direktori proyek tersebut.
+Masuk ke folder proyek:
 
-### 2. Menginstal Dependency PHP
+```bash
+cd priangan-kilat-express-laravel
+```
 
-Jalankan perintah:
+### 3. Instal dependensi Laravel
+
+Jalankan:
 
 ```bash
 composer install
 ```
 
-### 3. Menyiapkan File Environment
-
-Jika file `.env` belum tersedia, salin file `.env.example` menjadi `.env`.
-
-Pada Windows, gunakan:
+Buat file `.env` berdasarkan file contoh:
 
 ```bash
 copy .env.example .env
 ```
 
-Kemudian buat application key:
+Buat application key:
 
 ```bash
 php artisan key:generate
 ```
 
-### 4. Konfigurasi Database
+### 4. Konfigurasi database
 
-Buat database MySQL dengan nama:
-
-```text
-db_pke_laravel
-```
-
-Selanjutnya, sesuaikan konfigurasi pada file `.env`:
+Buka file `.env`, kemudian sesuaikan konfigurasi database dengan MySQL lokal:
 
 ```env
 APP_NAME="Priangan Kilat Express"
 APP_ENV=local
 APP_DEBUG=true
-APP_URL=http://127.0.0.1:8000
+APP_URL=http://localhost
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=db_pke_laravel
+DB_DATABASE=nama_database_pke
 DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Sesuaikan username, password, dan alamat aplikasi berdasarkan konfigurasi lingkungan pengembangan masing-masing.
+Ganti `nama_database_pke` sesuai nama database yang telah dibuat.
 
-**Penting:** Jika menggunakan database proyek yang sudah berisi data operasional PKE, gunakan database tersebut dan jangan membuat database kosong atau menjalankan perintah yang menghapus maupun mengatur ulang seluruh data.
+Sesuaikan juga konfigurasi API eksternal yang digunakan oleh sistem apabila diperlukan. Jangan memasukkan API key, APP_KEY, atau password asli ke repository publik.
 
-### 5. Migration dan Seeder
+### 5. Jalankan migrasi database
 
-Untuk instalasi baru, jalankan:
-
-```bash
-php artisan migrate --seed
-```
-
-Perintah tersebut menjalankan migration dan seeder yang telah didaftarkan pada aplikasi.
-
-Data awal, seperti role dan akun Admin maupun Manajer, mengikuti konfigurasi seeder yang tersedia di dalam proyek.
-
-**Perhatian:** Jangan menjalankan `migrate:fresh`, `migrate:refresh`, atau perintah penghapusan database pada database operasional yang sudah berisi data proyek.
-
-Jika database sudah tersedia dan telah memiliki tabel serta data, periksa terlebih dahulu status migration:
+Pastikan database yang digunakan sudah benar, kemudian jalankan:
 
 ```bash
-php artisan migrate:status
+php artisan migrate
 ```
 
-### 6. Menginstal Dependency Frontend
-
-Jalankan:
+Jika proyek menyediakan seeder untuk akun atau data awal, jalankan sesuai kebutuhan:
 
 ```bash
-npm install
+php artisan db:seed
 ```
 
-Untuk menjalankan proses pengembangan frontend:
+### 6. Jalankan server Laravel
 
-```bash
-npm run dev
-```
-
-Untuk membuat aset frontend:
-
-```bash
-npm run build
-```
-
-### 7. Menjalankan Aplikasi Web
-
-Jalankan Laravel menggunakan:
-
-```bash
-php artisan serve
-```
-
-Buka browser dan akses:
-
-```text
-http://127.0.0.1:8000
-```
-
-Jika menggunakan virtual host Laragon, akses alamat sesuai konfigurasi server lokal.
-
-## Instalasi dan Konfigurasi Aplikasi Android Kurir
-
-### 1. Menyiapkan Project Android
-
-Buka Android Studio dan pilih **Open**.
-
-Pilih folder proyek Android Kurir:
-
-```text
-PrianganKilatExpress
-```
-
-Tunggu hingga proses Gradle Sync selesai.
-
-### 2. Konfigurasi API
-
-Aplikasi Android menggunakan Retrofit untuk berkomunikasi dengan backend Laravel.
-
-Konfigurasi alamat server berada pada file:
-
-```text
-app/src/main/java/com/pke/kurir/network/ApiClient.kt
-```
-
-Sesuaikan `BASE_URL` dengan alamat server Laravel.
-
-Contoh:
-
-```kotlin
-private const val BASE_URL = "http://192.168.1.8:8000/api/"
-```
-
-Alamat IP tersebut hanya contoh. Gunakan alamat IP komputer yang menjalankan Laravel jika aplikasi diuji melalui perangkat Android fisik dalam jaringan Wi-Fi yang sama.
-
-Pastikan server Laravel dapat diakses oleh perangkat Android.
-
-### 3. Menjalankan Server untuk Pengujian Android
-
-Jika menggunakan perangkat Android fisik, jalankan Laravel dengan perintah:
+Agar website dapat diakses melalui komputer dan aplikasi Android dalam jaringan yang sama, jalankan:
 
 ```bash
 php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-Pastikan komputer dan perangkat Android terhubung ke jaringan yang sama serta firewall mengizinkan koneksi yang diperlukan.
+Alamat akses lokal:
 
-### 4. Menjalankan Aplikasi Android
+- **Tracking Publik:** `http://127.0.0.1:8000`
+- **Login Admin:** `http://127.0.0.1:8000/login`
+- **Dashboard Admin:** `http://127.0.0.1:8000/admin/dashboard`
+- **Dashboard Manajer:** `http://127.0.0.1:8000/manajer/dashboard`
 
-1. Hubungkan perangkat Android atau emulator.
-2. Pastikan konfigurasi alamat API sudah benar.
-3. Jalankan proses Gradle Sync.
-4. Klik tombol Run pada Android Studio.
-5. Login menggunakan akun kurir yang telah dibuat oleh Admin.
+# 4. Cara Memasang dan Menghubungkan APK Android
 
-## Struktur Folder Penting
+Aplikasi Android PKE digunakan oleh kurir untuk menjalankan aktivitas pengantaran paket dan berkomunikasi dengan server Laravel melalui REST API.
 
-### Struktur Aplikasi Web Laravel
+### 1. Persiapan jaringan
+
+- Jalankan server Laravel pada laptop.
+- Pastikan laptop dan HP Android terhubung ke jaringan Wi-Fi atau hotspot yang sama.
+- Cari alamat IPv4 laptop melalui Command Prompt menggunakan perintah:
+
+```bash
+ipconfig
+```
+
+### 2. Konfigurasi alamat server API
+
+Buka project Android melalui Android Studio.
+
+Cari file `ApiClient.kt`, kemudian sesuaikan alamat server dengan IP laptop:
+
+```kotlin
+private const val BASE_URL = "http://192.168.1.5:8000/api/"
+```
+
+Alamat tersebut merupakan contoh konfigurasi yang digunakan pada pengembangan proyek ini. Jika IP laptop berubah, sesuaikan kembali alamatnya.
+
+Jangan menggunakan `localhost` atau `127.0.0.1` sebagai alamat server ketika aplikasi dijalankan melalui HP fisik.
+
+### 3. Jalankan aplikasi Android
+
+- Buka project Android melalui Android Studio.
+- Pastikan konfigurasi alamat API sudah sesuai.
+- Hubungkan HP Android atau gunakan emulator.
+- Jalankan aplikasi melalui Android Studio atau instal APK yang telah dibangun.
+
+### 4. Proses login kurir
+
+Kurir melakukan login menggunakan kode kurir dan password yang telah dibuat oleh Admin.
+
+Setelah login berhasil, aplikasi menerima token autentikasi Sanctum yang digunakan untuk mengakses endpoint API yang dilindungi.
+
+Aplikasi menyediakan fitur:
+
+- Login kurir.
+- Ganti password.
+- Daftar paket yang ditugaskan.
+- Detail paket.
+- Perubahan status pengiriman.
+- Riwayat pengantaran.
+- Informasi COD.
+
+# 5. Akun Uji
+
+Sistem memiliki tiga jenis akun berdasarkan hak akses pengguna.
+
+### 1. Admin
+
+**Platform:** Website Laravel.
+
+Hak akses:
+- Mengelola data pelanggan.
+- Mengelola data kurir.
+- Menginput dan mengelola paket.
+- Mengubah status paket sesuai alur.
+- Melakukan penugasan dan penugasan ulang kurir.
+- Mengelola import CSV.
+- Mencatat setoran COD.
+- Memproses retur paket sesuai ketentuan.
+
+### 2. Manajer
+
+**Platform:** Website Laravel.
+
+Hak akses:
+- Melihat dashboard Manajer.
+- Mengubah tarif pengiriman berdasarkan zona.
+- Melihat laporan pengiriman.
+- Melihat pendapatan per zona.
+- Melihat rekap COD per kurir.
+- Memantau COD yang sudah dan belum disetor.
+
+Manajer tidak memiliki hak untuk menggunakan fitur khusus Admin.
+
+### 3. Kurir
+
+**Platform:** Aplikasi Android.
+
+Akun kurir dibuat dan dikelola oleh Admin.
+
+Informasi login:
+- Kode Kurir: menggunakan kode kurir yang terdaftar pada sistem.
+- Password: menggunakan password yang diberikan oleh Admin.
+- Password minimal 8 karakter.
+- Kurir wajib mengganti password apabila akun memiliki kewajiban ganti password.
+
+**Catatan:** Kredensial akun uji mengikuti akun yang tersedia pada database proyek. Password akun tidak dicantumkan dalam repository publik.
+
+# 6. Letak Berkas
+
+Berikut lokasi beberapa bagian penting pada project Laravel.
+
+### 1. Routing
+
+- `routes/web.php` — Mengatur halaman website dan proses navigasi Admin serta Manajer.
+- `routes/api.php` — Mengatur endpoint REST API untuk aplikasi Android kurir.
+
+### 2. Controller
+
+Lokasi:
 
 ```text
-pke-laravel/
-│
-├── app/
-│   ├── Http/
-│   │   └── Controllers/
-│   │       ├── AdminController.php
-│   │       ├── KurirController.php
-│   │       ├── ManajerController.php
-│   │       ├── AuthKurirController.php
-│   │       └── ApiKurirPaketController.php
-│   │
-│   └── Models/
-│       ├── User.php
-│       ├── Kurir.php
-│       ├── Paket.php
-│       ├── Pelanggan.php
-│       └── SetoranCOD.php
-│
-├── database/
-│   ├── migrations/
-│   └── seeders/
-│
-├── resources/
-│   └── views/
-│       ├── admin/
-│       ├── manajer/
-│       └── public/
-│
-├── routes/
-│   ├── web.php
-│   └── api.php
-│
-├── .env.example
-├── composer.json
-├── package.json
-└── README.md
+app/Http/Controllers/
 ```
 
-### Struktur Aplikasi Android
+Beberapa controller utama:
+
+- `AuthController.php`
+- `AdminController.php`
+- `PaketController.php`
+- `PelangganController.php`
+- `KurirController.php`
+- `PenugasanController.php`
+- `ManajerController.php`
+- `TrackingController.php`
+- `AuthKurirController.php`
+- `ApiKurirPaketController.php`
+
+### 3. Model
+
+Lokasi:
 
 ```text
-PrianganKilatExpress/
-│
-└── app/
-    └── src/
-        └── main/
-            ├── java/
-            │   └── com/
-            │       └── pke/
-            │           └── kurir/
-            │               ├── network/
-            │               └── ...
-            │
-            ├── res/
-            │   ├── layout/
-            │   ├── drawable/
-            │   └── values/
-            │
-            └── AndroidManifest.xml
+app/Models/
 ```
 
-Struktur folder dapat berkembang mengikuti penambahan fitur dan kebutuhan pengembangan aplikasi.
+Digunakan untuk mengelola data dan relasi database, seperti Paket, Kurir, Pelanggan, Tarif, dan Setoran COD.
 
-## API Aplikasi Kurir
+### 4. Tampilan Website
 
-Aplikasi Android berkomunikasi dengan backend Laravel melalui endpoint API.
+Lokasi:
 
-Endpoint yang digunakan meliputi:
-
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/api/tes` | Menguji koneksi API |
-| POST | `/api/kurir/login` | Login kurir |
-| POST | `/api/kurir/ganti-password` | Mengganti password |
-| POST | `/api/kurir/logout` | Logout kurir |
-| GET | `/api/kurir/paket` | Melihat daftar paket |
-| GET | `/api/kurir/paket/{id}` | Melihat detail paket |
-| PATCH | `/api/kurir/paket/{id}/status` | Memperbarui status paket |
-| GET | `/api/kurir/riwayat` | Melihat riwayat pengantaran |
-| GET | `/api/kurir/cod` | Melihat data COD |
-
-Endpoint yang memerlukan autentikasi menggunakan middleware `auth:sanctum` dan token akses kurir.
-
-## Perintah yang Sering Digunakan
-
-| Perintah | Fungsi |
-|---|---|
-| `php artisan route:list` | Melihat daftar route |
-| `php artisan migrate:status` | Melihat status migration |
-| `php artisan migrate` | Menjalankan migration yang belum diterapkan |
-| `php artisan optimize:clear` | Membersihkan cache aplikasi |
-| `php artisan test` | Menjalankan pengujian aplikasi |
-| `composer install` | Menginstal dependency PHP |
-| `npm install` | Menginstal dependency frontend |
-| `npm run dev` | Menjalankan pengembangan frontend |
-| `npm run build` | Membuat aset frontend untuk produksi |
-
-## Konfigurasi Layanan Eksternal
-
-Jika aplikasi menggunakan layanan API wilayah atau layanan eksternal lainnya, alamat layanan dan API key disimpan melalui konfigurasi environment pada file `.env`.
-
-Contoh:
-
-```env
-LAYANAN_URL=
-LAYANAN_API_KEY=
+```text
+resources/views/
 ```
 
-Nama variabel harus disesuaikan dengan konfigurasi yang benar-benar digunakan oleh aplikasi.
+Berisi tampilan halaman:
+- Admin.
+- Manajer.
+- Login.
+- Tracking publik.
 
-**Penting:** Jangan mencantumkan API key asli, password, token autentikasi, atau kredensial database pada README maupun repository publik.
+### 5. Database
 
-## Catatan Keamanan dan Git
+Lokasi:
 
-- Jangan mengunggah file `.env` ke repository.
-- Jangan menyimpan password dan API key asli di dalam source code.
-- Pastikan file `.env` tercantum dalam `.gitignore`.
-- Gunakan `.env.example` untuk memberikan contoh konfigurasi tanpa informasi rahasia.
-- Jangan membagikan token autentikasi kurir.
-- Gunakan pemeriksaan hak akses pada backend untuk setiap fitur yang membutuhkan pembatasan role.
-- Periksa perubahan sebelum melakukan commit menggunakan `git status` dan `git diff`.
-- Jangan memaksa file rahasia masuk ke repository Git.
+```text
+database/migrations/
+database/seeders/
+```
 
-## Informasi Proyek
+Migration digunakan untuk membuat struktur tabel database, sedangkan seeder digunakan untuk memasukkan data awal apabila tersedia.
 
-| Keterangan | Informasi |
-|---|---|
-| Nama Proyek | Priangan Kilat Express (PKE) |
-| Jenis Aplikasi | Sistem Informasi Manajemen Ekspedisi |
-| Platform | Web dan Android |
-| Backend | Laravel 12 |
-| Bahasa Pemrograman Web | PHP |
-| Bahasa Pemrograman Android | Kotlin |
-| Database | MySQL |
-| Frontend Web | Blade, Bootstrap 5, JavaScript |
-| Komunikasi API | REST API |
-| Autentikasi API | Laravel Sanctum |
-| HTTP Client Android | Retrofit |
-| Lingkungan Pengembangan | Laragon dan Android Studio |
+### 6. Konfigurasi API
+
+Lokasi:
+
+```text
+config/sanctum.php
+```
+
+Digunakan untuk konfigurasi autentikasi API menggunakan Laravel Sanctum.
+
+### 7. Aplikasi Android
+
+Source code aplikasi kurir dikelola melalui project Android Studio.
+
+Bagian penting meliputi:
+- Konfigurasi API client.
+- Retrofit API service.
+- Model data.
+- Login dan autentikasi.
+- Daftar paket.
+- Detail paket.
+- Riwayat pengantaran.
+- Informasi COD.
+- Ganti password.
+
+# 7. Keputusan dan Aturan Sistem
+
+### 1. Pembuatan Nomor Resi
+
+Nomor resi dibuat secara otomatis menggunakan format:
+
+```text
+PKE-YYMMDD-0001
+```
+
+Nomor resi menggunakan tanggal pembuatan paket dan nomor urut. Sistem memastikan nomor resi yang diterbitkan tidak sama dengan nomor resi paket lainnya.
+
+### 2. Perhitungan Ongkos Kirim
+
+Berat paket dibulatkan ke atas dengan ketentuan minimal 1 kg.
+
+Rumus:
+
+```text
+Berat Tagihan = Pembulatan ke Atas Berat Aktual
+Minimal Berat Tagihan = 1 kg
+
+Ongkir Reguler = Berat Tagihan x Tarif Zona
+
+Ongkir Express = Ongkir Reguler x 150%
+```
+
+Layanan Express mendapatkan tambahan biaya sebesar 50% dari tarif dasar.
+
+### 3. Penyimpanan Tarif Paket Lama
+
+Ketika paket dibuat, hasil perhitungan ongkir disimpan sebagai bagian dari data transaksi paket.
+
+Jika Manajer mengubah tarif zona, perubahan tersebut hanya berlaku untuk paket baru. Ongkir paket yang sudah dibuat sebelumnya tidak dihitung ulang.
+
+### 4. Biaya COD
+
+Biaya layanan COD dihitung sebesar 2% dari nominal COD dengan biaya minimum Rp2.000.
+
+```text
+Biaya COD = 2% x Nominal COD
+
+Jika hasil kurang dari Rp2.000,
+maka biaya COD = Rp2.000
+```
+
+Pencatatan setoran COD dilakukan oleh Admin untuk paket COD yang sudah berstatus Terkirim.
+
+### 5. Alur Status Paket
+
+Alur status pengiriman:
+
+```text
+Diterima
+    |
+    v
+Transit
+    |
+    v
+Dikirim
+    |
+    +------> Terkirim
+    |
+    +------> Gagal Kirim
+                 |
+                 v
+          Penugasan Ulang
+                 |
+                 v
+             Dikirim
+                 |
+                 v
+            Gagal Kirim
+                 |
+                 v
+               Retur
+```
+
+Perubahan status harus mengikuti tahapan yang telah ditentukan. Sistem menolak perubahan status yang melompati tahapan.
+
+Status Terkirim dan Retur merupakan status akhir.
+
+### 6. Pembatasan Kapasitas Kurir
+
+Setiap kurir hanya boleh membawa maksimal 20 paket dengan status Dikirim secara bersamaan.
+
+Sistem menolak penugasan apabila kapasitas kurir sudah mencapai 20 paket.
+
+Kurir yang tidak aktif tidak dapat menerima penugasan baru.
+
+### 7. Pembatasan Gagal Kirim
+
+Paket hanya dapat mengalami maksimal dua kali gagal kirim.
+
+- Gagal pertama: paket dapat ditugaskan ulang.
+- Gagal kedua: penugasan ulang ditolak.
+- Setelah gagal kedua: paket hanya dapat diproses menjadi Retur oleh Admin.
+
+Setiap laporan gagal kirim dari kurir wajib disertai catatan alasan.
+
+### 8. Keamanan Tracking Publik
+
+Pelanggan dapat melakukan pengecekan paket tanpa login menggunakan nomor resi.
+
+Informasi pribadi penerima dibatasi. Nomor telepon ditampilkan dalam bentuk tersamarkan dan informasi sensitif seperti alamat lengkap serta nominal COD tidak ditampilkan kepada publik.
+
+### 9. Hak Akses Pengguna
+
+- Admin memiliki hak pengelolaan operasional ekspedisi.
+- Manajer memiliki hak pengelolaan tarif dan laporan.
+- Kurir hanya dapat mengakses paket yang ditugaskan kepada akun kurir tersebut.
+
+Autentikasi API kurir menggunakan Laravel Sanctum.
+
+# 8. Lembar Self-Check
+
+Daftar pemeriksaan penerimaan berdasarkan 14 butir wajib UKK RPL 2026/2027 Soal 2 Varian B (Ekspedisi).
+
+| No. | Butir Penilaian | Langkah Pengujian |
+|---:|---|---|
+| 1 | Input paket, nomor resi otomatis unik harian, dan validasi nomor telepon. | Login Admin, input paket baru, periksa nomor resi, lalu uji validasi nomor telepon. |
+| 2 | Ongkir otomatis berdasarkan zona dan berat, pembulatan ke atas minimal 1 kg, Express +50%, serta harga paket lama tetap. | Input paket Reguler dan Express, bandingkan hasil perhitungan, ubah tarif Manajer, lalu periksa paket lama. |
+| 3 | Status paket berjenjang, tidak dapat melompati tahapan, Terkirim dan Retur merupakan status akhir. | Uji perubahan status Diterima, Transit, Dikirim, Terkirim, dan Retur. |
+| 4 | Riwayat setiap perubahan status mencatat waktu dan pelaku perubahan. | Ubah status paket melalui Admin dan Android, kemudian periksa riwayat paket. |
+| 5 | Gagal kirim maksimal dua kali, penugasan ulang setelah kegagalan pertama, dan Retur setelah kegagalan kedua. | Uji dua kali gagal kirim, kemudian coba penugasan ulang dan proses Retur. |
+| 6 | Penugasan kurir dengan batas maksimal 20 paket Dikirim dan larangan penugasan kepada kurir nonaktif. | Tugaskan 20 paket kepada kurir, lalu coba menugaskan paket ke-21. Uji juga kurir nonaktif. |
+| 7 | Tracking publik tanpa login dan penyamaran nomor telepon penerima. | Buka halaman tracking tanpa login, masukkan nomor resi, periksa informasi yang ditampilkan. |
+| 8 | Biaya COD 2% minimal Rp2.000, pencatatan setoran per paket, pencegahan setoran ganda, dan rekap COD. | Buat paket COD, proses hingga Terkirim, catat setoran, lalu coba mencatat setoran yang sama kembali. |
+| 9 | Laporan pengiriman, pendapatan per zona, dan rekap COD berdasarkan periode dengan akses khusus Manajer. | Login Manajer, buka laporan, gunakan filter tanggal, dan periksa pembatasan akses Admin. |
+| 10 | Import CSV data kurir, pelanggan, dan paket historis serta penanganan data yang memerlukan verifikasi. | Impor data CSV melalui Admin dan periksa hasil data yang berhasil diproses serta paket yang perlu diverifikasi. |
+| 11 | Integrasi API Pusat Wilayah menggunakan API key dan fallback zona manual apabila API tidak tersedia atau kota tidak dikenal. | Uji pencarian kota dan coba kondisi API tidak tersedia, kemudian periksa pilihan zona manual. |
+| 12 | Autentikasi REST API kurir menggunakan Sanctum, akun kurir, password minimal 8 karakter, wajib ganti password, dan logout. | Login melalui Android, uji pergantian password, akses endpoint menggunakan token, dan lakukan logout. |
+| 13 | Aplikasi Android menampilkan paket Dikirim milik kurir dan memungkinkan perubahan status menjadi Terkirim atau Gagal Kirim dengan catatan. | Login sebagai kurir, periksa paket miliknya, lalu uji perubahan status dan catatan gagal kirim. |
+| 14 | Aplikasi Android menampilkan paket COD Terkirim dan total nominal COD yang belum disetor. | Buka menu COD pada Android dan cocokkan daftar serta total COD dengan data server. |
+
+**Bukti pengujian yang telah dilakukan:**
+
+- Pengujian kapasitas 20 paket aktif dan penolakan paket ke-21.
+- Pengujian gagal kirim pertama dan penugasan ulang.
+- Pengujian gagal kirim kedua dan penolakan penugasan ulang.
+- Pengujian proses Retur oleh Admin.
+- Pengujian sinkronisasi perubahan status dari Android ke website.
+- Pengujian pembatasan akses Manajer terhadap fitur khusus Admin.
+- Pengujian tampilan laporan pengiriman dan pendapatan Manajer.
+
+# 9. Belum Selesai / Keterbatasan
+
+Pengembangan sistem difokuskan untuk memenuhi 14 butir penerimaan utama pada soal UKK.
+
+Fitur opsional yang tidak menjadi prioritas pengembangan:
+
+- Berat volumetrik.
+- Asuransi pengiriman opsional.
+- Laporan performa kurir.
+- Penanda otomatis paket yang tertahan lebih dari tiga hari di Transit.
+- Reset password melalui email.
+
+Penggunaan aplikasi pada lingkungan lokal memerlukan server Laravel dan database MySQL yang aktif. Aplikasi Android harus menggunakan alamat IP server laptop yang dapat dijangkau melalui jaringan yang sama.
+
+Untuk penggunaan pada server publik, konfigurasi environment, HTTPS, autentikasi, dan keamanan server perlu disesuaikan dengan lingkungan produksi.
+
+# 10. Referensi dan Bantuan
+
+### 1. Dokumentasi Resmi
+
+- Laravel: https://laravel.com/docs
+- Laravel Sanctum: https://laravel.com/docs/sanctum
+- PHP: https://www.php.net/docs.php
+- MySQL: https://dev.mysql.com/doc/
+- Android Developers: https://developer.android.com/
+- Kotlin: https://kotlinlang.org/docs/home.html
+- Retrofit: https://square.github.io/retrofit/
+
+### 2. Bantuan Pengembangan
+
+Dalam proses pengembangan, bantuan AI digunakan sebagai sarana diskusi dan pendukung untuk memahami konsep pemrograman, menyusun solusi teknis, membantu debugging, serta merapikan dokumentasi.
+
+Penyesuaian kebutuhan sistem, implementasi aturan bisnis ekspedisi, pengembangan fitur, integrasi website dengan aplikasi Android, serta pengujian sistem dilakukan berdasarkan kebutuhan proyek Priangan Kilat Express dan ketentuan soal UKK.
 
 ---
 
-**Priangan Kilat Express (PKE)**
+**PRIANGAN KILAT EXPRESS**
 
-*Sistem Informasi Manajemen Ekspedisi Terintegrasi*
+*Sistem Informasi Manajemen Ekspedisi Berbasis Web dan Android*
+
+Repository: https://github.com/aquillaSr28889/priangan-kilat-express-laravel

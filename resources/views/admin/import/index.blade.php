@@ -3,100 +3,440 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Import Data - Priangan Kilat Express</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Import Data CSV - PKE</title>
+
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            background: #f5f7fb;
-            font-family: Arial, sans-serif;
-            color: #263247;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #edf2f8;
+            color: #102f53;
         }
+
+        /* NAVBAR */
         .navbar {
-            background: #172b4d;
+            min-height: 76px;
+            background: #0c2d50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 32px;
+            gap: 20px;
         }
-        .navbar-brand, .nav-link {
-            color: white !important;
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 230px;
+            text-decoration: none;
         }
-        .page-title {
-            font-weight: 700;
-            color: #172b4d;
+
+        .brand img {
+            width: 90px;
+            height: 48px;
+            object-fit: contain;
         }
+
+        .brand-text h3 {
+            color: #ff9b24;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .brand-text p {
+            color: #c3d2e4;
+            font-size: 9px;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex: 1;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #c4d1df;
+            font-size: 11px;
+            padding: 12px 13px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background: #194c7a;
+            color: white;
+        }
+
+        .nav-menu a.active {
+            font-weight: bold;
+        }
+
+        .profile {
+            background: #19436c;
+            border-radius: 9px;
+            padding: 9px 16px;
+            min-width: 105px;
+            color: white;
+            text-align: center;
+        }
+
+        .profile strong {
+            display: block;
+            font-size: 10px;
+            margin-bottom: 3px;
+        }
+
+        .profile span {
+            font-size: 9px;
+            color: #c4d1df;
+        }
+
+        /* KONTEN */
+        .main-content {
+            padding: 28px 32px 35px;
+            max-width: 1700px;
+            margin: auto;
+        }
+
+        .page-heading {
+            margin-bottom: 22px;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .page-heading p {
+            color: #8a9eb7;
+            font-size: 12px;
+        }
+
+        .breadcrumb {
+            color: #8a9eb7;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        /* NOTIFIKASI */
+        .alert {
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 17px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .alert-success {
+            background: #e8f7ed;
+            color: #216b3a;
+            border: 1px solid #ccebd6;
+        }
+
+        .alert-error {
+            background: #fff0f0;
+            color: #a52a2a;
+            border: 1px solid #f4d0d0;
+        }
+
+        .alert-info {
+            background: #eaf3fc;
+            color: #245987;
+            border: 1px solid #d3e4f5;
+        }
+
+        .alert-warning {
+            background: #fff5df;
+            color: #956515;
+            border: 1px solid #f1dfb5;
+        }
+
+        .alert h3 {
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .alert ul {
+            padding-left: 19px;
+            margin-top: 7px;
+        }
+
+        .result-summary {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        /* GRID IMPORT */
+        .import-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 22px;
+        }
+
+        /* CARD */
         .import-card {
             background: white;
-            border: 1px solid #e5e9f0;
-            border-radius: 12px;
-            padding: 24px;
-            height: 100%;
+            border: 1px solid #dce5ef;
+            border-radius: 14px;
+            padding: 22px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
         }
-        .import-card h5 {
-            font-weight: 700;
-            color: #172b4d;
+
+        .card-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 10px;
+            background: #edf4fc;
+            color: #245987;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 16px;
         }
-        .btn-import {
-            background: #172b4d;
-            color: white;
+
+        .import-card h2 {
+            font-size: 17px;
+            color: #173b62;
+            margin-bottom: 8px;
         }
-        .btn-import:hover {
-            background: #263f69;
-            color: white;
+
+        .import-card p {
+            color: #8a9eb7;
+            font-size: 11px;
+            line-height: 1.6;
+            min-height: 36px;
+            margin-bottom: 20px;
         }
+
+        .form-label {
+            display: block;
+            color: #244365;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
         .form-control {
+            width: 100%;
+            border: 1px solid #dce5ef;
+            border-radius: 8px;
             padding: 11px;
+            background: #fff;
+            color: #536b87;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #194c7a;
+            box-shadow: 0 0 0 3px rgba(25, 76, 122, .10);
+        }
+
+        .file-note {
+            color: #91a3b8;
+            font-size: 9px;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* BUTTON */
+        .btn-import {
+            display: block;
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            background: #0c2d50;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-import:hover {
+            background: #194c7a;
+        }
+
+        .btn-import:active {
+            transform: scale(.99);
+        }
+
+        /* CATATAN */
+        .notice {
+            margin-top: 20px;
+            padding: 15px 18px;
+            background: #fff5df;
+            border: 1px solid #f1dfb5;
+            border-radius: 9px;
+            color: #956515;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .notice strong {
+            color: #80540d;
+        }
+
+        .back-area {
+            margin-top: 20px;
+        }
+
+        .btn-back {
+            display: inline-block;
+            padding: 11px 17px;
+            background: white;
+            border: 1px solid #dce5ef;
+            color: #244365;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: bold;
+            transition: .2s;
+        }
+
+        .btn-back:hover {
+            background: #edf4fc;
+            color: #0c2d50;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1150px) {
+            .navbar {
+                flex-wrap: wrap;
+            }
+
+            .nav-menu {
+                order: 3;
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .import-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .import-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 15px;
+            }
+
+            .brand {
+                min-width: 0;
+            }
+
+            .brand img {
+                width: 65px;
+            }
+
+            .nav-menu a {
+                padding: 10px;
+                font-size: 10px;
+            }
+
+            .main-content {
+                padding: 20px 13px;
+            }
+
+            .page-heading h1 {
+                font-size: 22px;
+            }
+
+            .import-card {
+                padding: 17px;
+            }
+
+            .result-summary {
+                gap: 10px;
+                flex-direction: column;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<nav class="navbar navbar-expand-lg">
-    <div class="container-fluid px-4">
-        <a class="navbar-brand fw-bold" href="{{ route('admin.dashboard') }}">
-            PRIANGAN KILAT EXPRESS
-        </a>
+<header class="navbar">
 
-        <button class="navbar-toggler bg-light" type="button"
-            data-bs-toggle="collapse" data-bs-target="#navbarMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+    <a href="{{ route('admin.dashboard') }}" class="brand">
+        <img src="{{ asset('image/logo_pke.png') }}" alt="Logo PKE">
 
-        <div class="collapse navbar-collapse" id="navbarMenu">
-            <div class="navbar-nav ms-auto">
-                <a class="nav-link" href="{{ route('admin.dashboard') }}">Dashboard</a>
-                <a class="nav-link" href="{{ route('admin.paket.index') }}">Paket</a>
-                <a class="nav-link" href="{{ route('admin.pelanggan.index') }}">Pelanggan</a>
-                <a class="nav-link" href="{{ route('admin.kurir.index') }}">Kurir</a>
-                <a class="nav-link" href="{{ route('admin.penugasan.index') }}">Penugasan</a>
-                <a class="nav-link active fw-bold" href="{{ route('admin.import.index') }}">Import CSV</a>
+        <div class="brand-text">
+            <h3>PRIANGAN KILAT EXPRESS</h3>
+            <p>SISTEM INFORMASI EKSPEDISI</p>
+        </div>
+    </a>
 
-                <form action="{{ route('logout') }}" method="POST" class="ms-lg-3">
-                    @csrf
-                    <button class="btn btn-sm btn-outline-light mt-1" type="submit">
-                        Logout
-                    </button>
-                </form>
-            </div>
+    <nav class="nav-menu">
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+        <a href="{{ route('admin.paket.index') }}" class="active">Paket</a>
+        <a href="{{ route('admin.pelanggan.index') }}">Pelanggan</a>
+        <a href="{{ route('admin.kurir.index') }}">Kurir</a>
+        <a href="{{ route('admin.penugasan.index') }}">Penugasan</a>
+        <a href="{{ route('admin.penugasan.index') }}#setoran-cod">Setoran COD</a>
+    </nav>
+
+    <div class="profile">
+        <strong>ADMIN</strong>
+        <span>{{ auth()->user()->name ?? 'Administrator' }}</span>
+    </div>
+
+</header>
+
+<main class="main-content">
+
+    <!-- JUDUL -->
+    <div class="page-heading">
+        <h1>Import Data CSV</h1>
+
+        <p>
+            Impor data awal kurir, pelanggan, dan paket historis ke dalam sistem.
+        </p>
+
+        <div class="breadcrumb">
+            Beranda / Paket / Import CSV
         </div>
     </div>
-</nav>
 
-<div class="container py-4">
-
-    <div class="mb-4">
-        <h3 class="page-title">Import Data CSV</h3>
-        <p class="text-muted">
-            Import data awal kurir, pelanggan, dan paket historis ke sistem.
-        </p>
-    </div>
-
+    <!-- NOTIFIKASI SUKSES -->
     @if(session('success'))
         <div class="alert alert-success">
-            {{ session('success') }}
+            <strong>{{ session('success') }}</strong>
         </div>
     @endif
 
+    <!-- NOTIFIKASI ERROR -->
     @if($errors->any())
-        <div class="alert alert-danger">
+        <div class="alert alert-error">
             <strong>Import belum dapat diproses:</strong>
-            <ul class="mb-0 mt-2">
+
+            <ul>
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -104,109 +444,196 @@
         </div>
     @endif
 
+    <!-- HASIL IMPORT -->
     @if(session('import_result'))
         @php($result = session('import_result'))
 
         <div class="alert alert-info">
-            <h5 class="fw-bold">{{ $result['judul'] }}</h5>
 
-            <div>Berhasil diimpor: <strong>{{ $result['berhasil'] }}</strong></div>
-            <div>Data duplikat dilewati: <strong>{{ $result['duplikat'] }}</strong></div>
-            <div>Data gagal: <strong>{{ count($result['gagal']) }}</strong></div>
+            <h3>{{ $result['judul'] }}</h3>
+
+            <div class="result-summary">
+                <div>
+                    Berhasil diimpor:
+                    <strong>{{ $result['berhasil'] }}</strong>
+                </div>
+
+                <div>
+                    Data duplikat dilewati:
+                    <strong>{{ $result['duplikat'] }}</strong>
+                </div>
+
+                <div>
+                    Data gagal:
+                    <strong>{{ count($result['gagal']) }}</strong>
+                </div>
+            </div>
 
             @if(count($result['gagal']))
-                <hr>
-                <strong>Rincian data yang dilewati:</strong>
-                <ul class="mt-2 mb-0">
+                <hr style="border:0;border-top:1px solid #cbdced;margin:13px 0;">
+
+                <strong>Rincian data yang perlu diperiksa:</strong>
+
+                <ul>
                     @foreach($result['gagal'] as $pesan)
                         <li>{{ $pesan }}</li>
                     @endforeach
                 </ul>
             @endif
+
         </div>
     @endif
 
-    <div class="row g-4">
+    <!-- KARTU IMPORT -->
+    <section class="import-grid">
 
-        {{-- IMPORT KURIR --}}
-        <div class="col-md-4">
-            <div class="import-card">
-                <h5>Import Data Kurir</h5>
-                <p class="text-muted small">
-                    Masukkan file kurir.csv untuk menambahkan data kurir.
-                </p>
+        <!-- IMPORT KURIR -->
+        <div class="import-card">
 
-                <form action="{{ route('admin.import.kurir') }}"
-                    method="POST" enctype="multipart/form-data">
-                    @csrf
-
-                    <label class="form-label fw-semibold">Pilih File CSV</label>
-                    <input type="file" name="file" class="form-control"
-                        accept=".csv,.txt" required>
-
-                    <button type="submit" class="btn btn-import w-100 mt-3">
-                        Import Kurir
-                    </button>
-                </form>
+            <div class="card-icon">
+                K
             </div>
+
+            <h2>Import Data Kurir</h2>
+
+            <p>
+                Masukkan file kurir.csv untuk menambahkan data kurir ke dalam sistem.
+            </p>
+
+            <form action="{{ route('admin.import.kurir') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                @csrf
+
+                <label class="form-label">
+                    Pilih File CSV
+                </label>
+
+                <input
+                    type="file"
+                    name="file"
+                    class="form-control"
+                    accept=".csv,.txt"
+                    required
+                >
+
+                <div class="file-note">
+                    Format file yang didukung: CSV atau TXT. Maksimal 5 MB.
+                </div>
+
+                <button type="submit" class="btn-import">
+                    Import Kurir
+                </button>
+
+            </form>
+
         </div>
 
-        {{-- IMPORT PELANGGAN --}}
-        <div class="col-md-4">
-            <div class="import-card">
-                <h5>Import Data Pelanggan</h5>
-                <p class="text-muted small">
-                    Masukkan file pelanggan.csv untuk menambahkan data pelanggan.
-                </p>
+        <!-- IMPORT PELANGGAN -->
+        <div class="import-card">
 
-                <form action="{{ route('admin.import.pelanggan') }}"
-                    method="POST" enctype="multipart/form-data">
-                    @csrf
-
-                    <label class="form-label fw-semibold">Pilih File CSV</label>
-                    <input type="file" name="file" class="form-control"
-                        accept=".csv,.txt" required>
-
-                    <button type="submit" class="btn btn-import w-100 mt-3">
-                        Import Pelanggan
-                    </button>
-                </form>
+            <div class="card-icon">
+                P
             </div>
+
+            <h2>Import Data Pelanggan</h2>
+
+            <p>
+                Masukkan file pelanggan.csv untuk menambahkan data pelanggan ke dalam sistem.
+            </p>
+
+            <form action="{{ route('admin.import.pelanggan') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                @csrf
+
+                <label class="form-label">
+                    Pilih File CSV
+                </label>
+
+                <input
+                    type="file"
+                    name="file"
+                    class="form-control"
+                    accept=".csv,.txt"
+                    required
+                >
+
+                <div class="file-note">
+                    Format file yang didukung: CSV atau TXT. Maksimal 5 MB.
+                </div>
+
+                <button type="submit" class="btn-import">
+                    Import Pelanggan
+                </button>
+
+            </form>
+
         </div>
 
-        {{-- IMPORT PAKET --}}
-        <div class="col-md-4">
-            <div class="import-card">
-                <h5>Import Paket Historis</h5>
-                <p class="text-muted small">
-                    Masukkan file paket_historis.csv untuk mengimpor riwayat pengiriman.
-                </p>
+        <!-- IMPORT PAKET HISTORIS -->
+        <div class="import-card">
 
-                <form action="{{ route('admin.import.paket') }}"
-                    method="POST" enctype="multipart/form-data">
-                    @csrf
-
-                    <label class="form-label fw-semibold">Pilih File CSV</label>
-                    <input type="file" name="file" class="form-control"
-                        accept=".csv,.txt" required>
-
-                    <button type="submit" class="btn btn-import w-100 mt-3">
-                        Import Paket
-                    </button>
-                </form>
+            <div class="card-icon">
+                PK
             </div>
+
+            <h2>Import Paket Historis</h2>
+
+            <p>
+                Masukkan file paket_historis.csv untuk mengimpor data paket dan riwayat pengiriman.
+            </p>
+
+            <form action="{{ route('admin.import.paket') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                @csrf
+
+                <label class="form-label">
+                    Pilih File CSV
+                </label>
+
+                <input
+                    type="file"
+                    name="file"
+                    class="form-control"
+                    accept=".csv,.txt"
+                    required
+                >
+
+                <div class="file-note">
+                    Format file yang didukung: CSV atau TXT. Maksimal 5 MB.
+                </div>
+
+                <button type="submit" class="btn-import">
+                    Import Paket
+                </button>
+
+            </form>
+
         </div>
 
-    </div>
+    </section>
 
-    <div class="alert alert-warning mt-4">
+    <!-- PERHATIAN -->
+    <div class="notice">
         <strong>Perhatian:</strong>
         Data duplikat akan dilewati. Data yang tidak lengkap atau tidak valid
-        akan dilaporkan agar dapat diperiksa sebelum dimasukkan ke sistem.
+        akan dilaporkan agar dapat diperiksa. Pastikan format dan isi file CSV
+        sudah sesuai sebelum melakukan import.
     </div>
 
-</div>
+    <!-- KEMBALI -->
+    <div class="back-area">
+        <a href="{{ route('admin.paket.index') }}" class="btn-back">
+            ← Kembali ke Data Paket
+        </a>
+    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</main>
+
 </body>
 </html>

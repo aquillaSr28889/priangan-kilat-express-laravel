@@ -5,24 +5,44 @@ namespace App\Http\Controllers;
 use App\Models\Paket;
 use App\Models\Kurir;
 use App\Models\SetoranCOD;
+use App\Services\RiwayatPaketService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class PenugasanController extends Controller
 {
     /**
-     * Menampilkan halaman penugasan dan pencatatan COD.
+     * Memastikan hanya Admin yang dapat mengakses fitur ini.
+     */
+    private function pastikanAdmin(): void
+    {
+        abort_unless(
+            Auth::check() &&
+            Auth::user()->role?->nama_role === 'Admin',
+            403,
+            'Akses ditolak. Halaman ini hanya untuk Admin.'
+        );
+    }
+
+    /**
+     * Menampilkan halaman penugasan dan setoran COD.
      */
     public function index()
     {
-        // Paket yang belum ditugaskan kepada kurir.
+        $this->pastikanAdmin();
+
+        // Penugasan awal: hanya paket Transit yang belum memiliki kurir.
         $pakets = Paket::whereNull('kurir_id')
-            ->whereIn('status', [
-                'Diterima',
-                'Menunggu Penugasan',
-                'Transit'
-            ])
+            ->where('status', 'Transit')
+            ->latest()
+            ->get();
+
+        // Menampilkan semua paket Gagal Kirim,
+        // termasuk paket yang sudah gagal dua kali untuk diproses Retur.
+        $paketGagalKirim = Paket::with('kurir')
+            ->where('status', 'Gagal Kirim')
             ->latest()
             ->get();
 
@@ -46,34 +66,28 @@ class PenugasanController extends Controller
 
         return view('admin.penugasan.index', compact(
             'pakets',
+            'paketGagalKirim',
             'kurirs',
             'setoranCODs'
         ));
     }
 
     /**
-     * Memproses penugasan paket kepada kurir.
-     *
-     * Setiap paket dapat ditugaskan kepada kurir yang berbeda.
+     * Penugasan awal dan penugasan ulang paket.
      */
     public function store(Request $request)
     {
+        $this->pastikanAdmin();
+
         $validated = $request->validate([
-            'paket_ids' => [
-                'required',
-                'array',
-                'min:1'
-            ],
+            'paket_ids' => ['required', 'array', 'min:1'],
             'paket_ids.*' => [
                 'required',
                 'integer',
                 'distinct',
                 'exists:pakets,id'
             ],
-            'penugasan' => [
-                'required',
-                'array'
-            ],
+            'penugasan' => ['required', 'array'],
             'penugasan.*' => [
                 'required',
                 'integer',
@@ -83,28 +97,22 @@ class PenugasanController extends Controller
 
         DB::transaction(function () use ($validated) {
 
-            $paketIds = array_map(
-                'intval',
-                $validated['paket_ids']
-            );
+            $paketIds = array_map('intval', $validated['paket_ids']);
 
-            // Memastikan setiap paket yang dipilih memiliki kurir.
             $penugasan = [];
 
             foreach ($paketIds as $paketId) {
-
                 $kurirId = $validated['penugasan'][$paketId] ?? null;
 
                 if (!$kurirId) {
                     throw ValidationException::withMessages([
-                        'penugasan' => 'Pilih kurir untuk setiap paket yang dipilih.'
+                        'penugasan' => 'Pilih kurir untuk setiap paket.'
                     ]);
                 }
 
                 $penugasan[$paketId] = (int) $kurirId;
             }
 
-            // Mengunci data paket selama proses penugasan.
             $pakets = Paket::whereIn('id', $paketIds)
                 ->orderBy('id')
                 ->lockForUpdate()
@@ -117,26 +125,32 @@ class PenugasanController extends Controller
                 ]);
             }
 
-            // Memeriksa status dan penugasan paket.
+            // Memastikan paket memenuhi syarat penugasan.
             foreach ($pakets as $paket) {
 
-                if (
-                    $paket->kurir_id !== null ||
-                    !in_array($paket->status, [
-                        'Diterima',
-                        'Menunggu Penugasan',
-                        'Transit'
-                    ], true)
-                ) {
+                // Penugasan awal hanya untuk paket Transit
+                // yang belum memiliki kurir.
+                $penugasanAwal =
+                    $paket->status === 'Transit' &&
+                    $paket->kurir_id === null;
+
+                // Penugasan ulang hanya untuk paket Gagal Kirim
+                // dengan jumlah percobaan kurang dari dua.
+                $penugasanUlang =
+                    $paket->status === 'Gagal Kirim' &&
+                    (int) $paket->percobaan_pengiriman < 2;
+
+                if (!$penugasanAwal && !$penugasanUlang) {
                     throw ValidationException::withMessages([
-                        'paket_ids' => 'Ada paket yang sudah ditugaskan atau statusnya tidak memenuhi syarat.'
+                        'paket_ids' =>
+                            "Paket {$paket->nomor_resi} tidak memenuhi syarat penugasan."
                     ]);
                 }
             }
 
-            // Mengambil dan mengunci seluruh kurir yang dipilih.
             $kurirIds = array_unique(array_values($penugasan));
 
+            // Hanya kurir aktif yang dapat menerima penugasan.
             $kurirs = Kurir::whereIn('id', $kurirIds)
                 ->where('aktif', true)
                 ->orderBy('id')
@@ -146,7 +160,8 @@ class PenugasanController extends Controller
 
             if ($kurirs->count() !== count($kurirIds)) {
                 throw ValidationException::withMessages([
-                    'penugasan' => 'Ada kurir yang tidak ditemukan atau sudah nonaktif.'
+                    'penugasan' =>
+                        'Ada kurir yang tidak ditemukan atau sudah nonaktif.'
                 ]);
             }
 
@@ -157,33 +172,52 @@ class PenugasanController extends Controller
                 $kelompokPenugasan[$kurirId][] = $paketId;
             }
 
-            // Memeriksa kapasitas maksimal setiap kurir.
+            // Memeriksa kapasitas maksimal 20 paket aktif.
             foreach ($kelompokPenugasan as $kurirId => $daftarPaket) {
 
                 $jumlahAktif = Paket::where('kurir_id', $kurirId)
                     ->where('status', 'Dikirim')
                     ->count();
 
-                $jumlahSetelahPenugasan = $jumlahAktif
-                    + count($daftarPaket);
+                $jumlahSetelahPenugasan =
+                    $jumlahAktif + count($daftarPaket);
 
                 if ($jumlahSetelahPenugasan > 20) {
-
                     $namaKurir = $kurirs[$kurirId]->nama_kurir;
 
                     throw ValidationException::withMessages([
-                        'penugasan' => "Kapasitas kurir {$namaKurir} maksimal 20 paket aktif."
+                        'penugasan' =>
+                            "Kapasitas kurir {$namaKurir} maksimal 20 paket aktif."
                     ]);
                 }
             }
 
-            // Menyimpan penugasan dan mengubah status paket.
+            // Menyimpan penugasan dan riwayat perubahan status.
+            $riwayatService = app(RiwayatPaketService::class);
+
             foreach ($penugasan as $paketId => $kurirId) {
 
-                $pakets[$paketId]->update([
+                $paket = $pakets[$paketId];
+
+                $penugasanUlang = $paket->status === 'Gagal Kirim';
+
+                $paket->update([
                     'kurir_id' => $kurirId,
                     'status' => 'Dikirim',
                 ]);
+
+                $namaKurir = $kurirs[$kurirId]->nama_kurir;
+
+                $catatan = $penugasanUlang
+                    ? "Paket ditugaskan ulang oleh Admin kepada kurir {$namaKurir} setelah gagal kirim. Percobaan sebelumnya tetap dihitung."
+                    : "Paket ditugaskan oleh Admin kepada kurir {$namaKurir}.";
+
+                $riwayatService->catatPerubahan(
+                    $paket,
+                    'Dikirim',
+                    $catatan,
+                    Auth::id()
+                );
             }
         });
 
@@ -193,20 +227,62 @@ class PenugasanController extends Controller
     }
 
     /**
+     * Memproses paket menjadi Retur setelah gagal kirim kedua.
+     */
+    public function retur(Request $request, Paket $paket)
+    {
+        $this->pastikanAdmin();
+
+        $validated = $request->validate([
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        DB::transaction(function () use ($paket, $validated) {
+
+            $paket = Paket::whereKey($paket->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (
+                $paket->status !== 'Gagal Kirim' ||
+                (int) $paket->percobaan_pengiriman < 2
+            ) {
+                throw ValidationException::withMessages([
+                    'paket' =>
+                        'Paket hanya dapat diproses Retur setelah mengalami gagal kirim sebanyak dua kali.'
+                ]);
+            }
+
+            $paket->update([
+                'status' => 'Retur',
+            ]);
+
+            $catatan = $validated['catatan']
+                ?? 'Paket diproses Retur oleh Admin setelah dua kali gagal kirim.';
+
+            app(RiwayatPaketService::class)->catatPerubahan(
+                $paket,
+                'Retur',
+                $catatan,
+                Auth::id()
+            );
+        });
+
+        return redirect()
+            ->route('admin.penugasan.index')
+            ->with('success', 'Paket berhasil diproses menjadi Retur.');
+    }
+
+    /**
      * Memproses pencatatan setoran COD.
      */
     public function storeCOD(Request $request)
     {
+        $this->pastikanAdmin();
+
         $validated = $request->validate([
-            'paket_id' => [
-                'required',
-                'exists:pakets,id'
-            ],
-            'catatan' => [
-                'nullable',
-                'string',
-                'max:500'
-            ],
+            'paket_id' => ['required', 'exists:pakets,id'],
+            'catatan' => ['nullable', 'string', 'max:500'],
         ]);
 
         DB::transaction(function () use ($validated) {
@@ -215,29 +291,28 @@ class PenugasanController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Memastikan paket memenuhi syarat setoran COD.
             if (
                 $paket->jenis_pembayaran !== 'COD' ||
                 $paket->status !== 'Terkirim' ||
                 !$paket->kurir_id
             ) {
                 throw ValidationException::withMessages([
-                    'paket_id' => 'Setoran hanya dapat dicatat untuk paket COD yang sudah terkirim.'
+                    'paket_id' =>
+                        'Setoran hanya dapat dicatat untuk paket COD yang sudah terkirim.'
                 ]);
             }
 
-            // Mencegah pencatatan setoran ganda.
             if (SetoranCOD::where('paket_id', $paket->id)->exists()) {
                 throw ValidationException::withMessages([
-                    'paket_id' => 'Setoran COD untuk paket ini sudah pernah dicatat.'
+                    'paket_id' =>
+                        'Setoran COD untuk paket ini sudah pernah dicatat.'
                 ]);
             }
 
-            // Menyimpan data setoran.
             SetoranCOD::create([
                 'paket_id' => $paket->id,
                 'kurir_id' => $paket->kurir_id,
-                'dicatat_oleh' => auth()->id(),
+                'dicatat_oleh' => Auth::id(),
                 'nominal_setor' => $paket->nominal_cod,
                 'tanggal_setor' => now(),
                 'catatan' => $validated['catatan'] ?? null,

@@ -58,26 +58,34 @@ class ManajerController extends Controller
     {
         $this->pastikanManajer();
 
+        // Total seluruh paket.
         $totalPaket = Paket::count();
 
+        // Paket yang sedang dalam proses pengiriman.
         $paketDikirim = Paket::whereIn('status', [
             'Transit',
             'Dikirim'
         ])->count();
 
+        // Total nilai transaksi paket.
         $totalPendapatan = Paket::sum('total_bayar');
 
+        // COD yang sudah ditugaskan kepada kurir,
+        // sudah terkirim, tetapi belum disetorkan.
         $codBelumDisetor = Paket::where('jenis_pembayaran', 'COD')
             ->where('status', 'Terkirim')
+            ->whereNotNull('kurir_id')
             ->whereDoesntHave('setoranCOD')
             ->sum('nominal_cod');
 
+        // Rekap seluruh status pengiriman.
         $statusPengiriman = [
             'Diterima' => Paket::where('status', 'Diterima')->count(),
             'Transit' => Paket::where('status', 'Transit')->count(),
             'Dikirim' => Paket::where('status', 'Dikirim')->count(),
             'Terkirim' => Paket::where('status', 'Terkirim')->count(),
             'Gagal Kirim' => Paket::where('status', 'Gagal Kirim')->count(),
+            'Retur' => Paket::where('status', 'Retur')->count(),
         ];
 
         return view('manajer.dashboard', compact(
@@ -165,13 +173,14 @@ class ManajerController extends Controller
 
         /*
          * PENDAPATAN COD
-         * Mengambil biaya_cod yang sudah tersimpan
+         * Mengambil biaya layanan COD yang tersimpan
          * ketika paket dibuat.
          */
         $pendapatanCOD = $paket
             ->where('jenis_pembayaran', 'COD')
             ->sum('biaya_cod');
 
+        // Pendapatan pengiriman = ongkir + biaya layanan COD.
         $totalPendapatan = $totalOngkir + $pendapatanCOD;
 
         /*
@@ -190,13 +199,16 @@ class ManajerController extends Controller
 
         /*
          * COD BELUM DISETOR
-         * Hanya paket COD berstatus Terkirim
-         * yang belum memiliki catatan setoran.
+         * Kriterianya disamakan dengan Dashboard:
+         * 1. Pembayaran COD.
+         * 2. Status Terkirim.
+         * 3. Sudah memiliki kurir.
+         * 4. Belum memiliki catatan setoran.
          */
         $queryBelumSetor = Paket::where('jenis_pembayaran', 'COD')
             ->where('status', 'Terkirim')
-            ->whereDoesntHave('setoranCOD')
-            ->whereNotNull('kurir_id');
+            ->whereNotNull('kurir_id')
+            ->whereDoesntHave('setoranCOD');
 
         if ($mulai) {
             $queryBelumSetor->whereDate('created_at', '>=', $mulai);

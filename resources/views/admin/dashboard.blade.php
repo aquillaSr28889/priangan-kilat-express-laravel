@@ -385,11 +385,11 @@
 
         <nav class="nav-menu">
             <a href="{{ route('admin.dashboard') }}" class="active">Dashboard</a>
-           <a href="{{ route('admin.paket.index') }}">Paket</a>
+            <a href="{{ route('admin.paket.index') }}">Paket</a>
             <a href="{{ route('admin.pelanggan.index') }}">Pelanggan</a>
             <a href="{{ route('admin.kurir.index') }}">Kurir</a>
             <a href="{{ route('admin.penugasan.index') }}">Penugasan</a>
-            <a href="{{ route('admin.penugasan.index') }}">Setoran COD</a>
+            <a href="{{ route('admin.penugasan.index') }}#setoran-cod">Setoran COD</a>
         </nav>
 
         <div class="navbar-account">
@@ -515,7 +515,7 @@
                 <div class="quick-access">
 
                     <!-- INPUT PAKET -->
-                   <a href="{{ route('admin.paket.create') }}" class="quick-link">
+                    <a href="{{ route('admin.paket.create') }}" class="quick-link">
                         <div>
                             <h4>Input paket baru</h4>
                             <p>Catat kiriman di loket</p>
@@ -533,7 +533,7 @@
                     </a>
 
                     <!-- SETORAN COD -->
-                    <a href="{{ route('admin.penugasan.index') }}" class="quick-link">
+                    <a href="{{ route('admin.penugasan.index') }}#setoran-cod" class="quick-link">
                         <div>
                             <h4>Setoran COD</h4>
                             <p>Catat setoran per paket</p>

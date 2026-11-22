@@ -14,7 +14,7 @@ class RiwayatPaketService
      */
     public function buatRiwayat(Paket $paket, ?int $userId = null): void
     {
-        // Jangan membuat riwayat ganda.
+        // Jangan membuat riwayat awal ganda.
         if ($paket->riwayat()->exists()) {
             return;
         }
@@ -36,7 +36,6 @@ class RiwayatPaketService
 
         $batas = $urutanStatus[$statusSekarang] ?? 0;
 
-        // Tanggal dasar mengikuti tanggal paket dibuat.
         $tanggalDasar = $paket->created_at
             ? Carbon::parse($paket->created_at)
             : now();
@@ -99,6 +98,26 @@ class RiwayatPaketService
         }
     }
 
+    /**
+     * Mencatat perubahan status paket secara aktual.
+     */
+    public function catatPerubahan(
+        Paket $paket,
+        string $status,
+        ?string $catatan = null,
+        ?int $userId = null
+    ): void {
+        RiwayatPaket::create([
+            'paket_id' => $paket->id,
+            'status' => $status,
+            'lokasi' => $paket->kota_tujuan
+                ? $paket->kota_tujuan . ', Indonesia'
+                : null,
+            'catatan' => $catatan,
+            'user_id' => $userId,
+        ]);
+    }
+
     private function ruteEstimasi(string $tujuan): array
     {
         $kota = strtolower($tujuan);
@@ -126,6 +145,8 @@ class RiwayatPaketService
             }
         }
 
-        return ['transit' => 'Dalam perjalanan menuju ' . $tujuan];
+        return [
+            'transit' => 'Dalam perjalanan menuju ' . $tujuan
+        ];
     }
 }

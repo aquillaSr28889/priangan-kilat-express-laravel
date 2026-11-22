@@ -23,6 +23,7 @@ Route::get('/', [TrackingController::class, 'index'])
 Route::get('/lacak', [TrackingController::class, 'index'])
     ->name('tracking.search');
 
+
 // ======================================================
 // AUTHENTICATION
 // ======================================================
@@ -40,6 +41,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
+
 // ======================================================
 // DASHBOARD ADMIN
 // ======================================================
@@ -48,11 +50,16 @@ Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])
     ->middleware('auth')
     ->name('admin.dashboard');
 
+
 // ======================================================
-// INPUT PAKET ADMIN
+// INPUT DAN DATA PAKET ADMIN
 // ======================================================
 
 Route::middleware('auth')->group(function () {
+
+    // Daftar paket
+    Route::get('/admin/paket', [PaketController::class, 'index'])
+        ->name('admin.paket.index');
 
     // Halaman input paket
     Route::get('/admin/paket/create', [PaketController::class, 'create'])
@@ -62,7 +69,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/paket', [PaketController::class, 'store'])
         ->name('admin.paket.store');
 
+    // Mengubah status paket dari Diterima menjadi Transit
+    Route::patch(
+        '/admin/paket/{paket}/transit',
+        [PaketController::class, 'ubahStatusTransit']
+    )->name('admin.paket.transit');
+
 });
+
 
 // ======================================================
 // DATA PELANGGAN ADMIN
@@ -96,6 +110,7 @@ Route::middleware('auth')->group(function () {
 
 });
 
+
 // ======================================================
 // DATA KURIR ADMIN
 // ======================================================
@@ -122,6 +137,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/admin/kurir/{kurir}', [KurirController::class, 'update'])
         ->name('admin.kurir.update');
 
+    // Reset password kurir
+    Route::post(
+        '/admin/kurir/{kurir}/reset-password',
+        [KurirController::class, 'resetPassword']
+    )->name('admin.kurir.reset-password');
+
     // Menghapus data kurir
     Route::delete('/admin/kurir/{kurir}', [KurirController::class, 'destroy'])
         ->name('admin.kurir.destroy');
@@ -131,6 +152,7 @@ Route::middleware('auth')->group(function () {
         ->name('admin.kurir.status');
 
 });
+
 
 // ======================================================
 // PENUGASAN KURIR ADMIN
@@ -142,7 +164,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/penugasan', [PenugasanController::class, 'index'])
         ->name('admin.penugasan.index');
 
-    // Memproses penugasan paket kepada kurir
+    // Memproses penugasan dan penugasan ulang paket
     Route::post('/admin/penugasan', [PenugasanController::class, 'store'])
         ->name('admin.penugasan.store');
 
@@ -150,7 +172,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/setoran-cod', [PenugasanController::class, 'storeCOD'])
         ->name('admin.setoran-cod.store');
 
+    // Mengubah paket menjadi Retur setelah dua kali gagal kirim
+    Route::post(
+        '/admin/penugasan/{paket}/retur',
+        [PenugasanController::class, 'retur']
+    )->name('admin.penugasan.retur');
+
 });
+
 
 // ======================================================
 // IMPORT CSV ADMIN
@@ -176,6 +205,7 @@ Route::middleware('auth')->group(function () {
 
 });
 
+
 // ======================================================
 // FITUR MANAJER
 // ======================================================
@@ -189,14 +219,15 @@ Route::middleware('auth')
         Route::get('/dashboard', [ManajerController::class, 'dashboard'])
             ->name('dashboard');
 
-        // Memperbarui seluruh tarif
-        Route::put('/tarif', [ManajerController::class, 'updateSemuaTarif'])
-            ->name('tarif.update-all');
-
         // Pengelolaan Tarif
         Route::get('/tarif', [ManajerController::class, 'tarif'])
             ->name('tarif.index');
 
+        // Memperbarui seluruh tarif
+        Route::put('/tarif', [ManajerController::class, 'updateSemuaTarif'])
+            ->name('tarif.update-all');
+
+        // Memperbarui tarif tertentu
         Route::put('/tarif/{tarif}', [ManajerController::class, 'updateTarif'])
             ->name('tarif.update');
 
@@ -204,7 +235,3 @@ Route::middleware('auth')
         Route::get('/laporan', [ManajerController::class, 'laporan'])
             ->name('laporan.index');
     });
-
-    // Menampilkan seluruh data paket
-        Route::get('/admin/paket', [PaketController::class, 'index'])
-            ->name('admin.paket.index');

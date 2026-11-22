@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -21,82 +20,84 @@
 
         /* NAVBAR */
         .navbar {
-            min-height: 98px;
+            min-height: 76px;
             background: #0c2d50;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 4%;
+            padding: 10px 32px;
             gap: 20px;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 15px;
-            min-width: 300px;
+            gap: 12px;
+            min-width: 230px;
             text-decoration: none;
         }
 
         .brand img {
-            width: 95px;
-            height: 55px;
+            width: 90px;
+            height: 48px;
             object-fit: contain;
         }
 
         .brand-text h3 {
             color: #ff9b24;
-            font-size: 15px;
-            margin-bottom: 7px;
+            font-size: 12px;
+            margin-bottom: 5px;
         }
 
         .brand-text p {
-            color: #d2dfec;
-            font-size: 11px;
+            color: #c3d2e4;
+            font-size: 9px;
         }
 
         .nav-menu {
             display: flex;
             align-items: center;
-            justify-content: center;
             gap: 5px;
             flex: 1;
         }
 
         .nav-menu a {
             text-decoration: none;
-            color: #ffffff;
-            font-size: 14px;
-            padding: 15px 17px;
-            border-radius: 10px;
+            color: #c4d1df;
+            font-size: 11px;
+            padding: 12px 13px;
+            border-radius: 8px;
             white-space: nowrap;
-            transition: .2s;
         }
 
-        .nav-menu a.active,
-        .nav-menu a:hover {
+        .nav-menu a:hover,
+        .nav-menu a.active {
             background: #194c7a;
+            color: white;
+        }
+
+        .nav-menu a.active {
             font-weight: bold;
         }
 
         .profile {
             background: #19436c;
-            border-radius: 10px;
-            padding: 13px 22px;
-            min-width: 130px;
+            border-radius: 9px;
+            padding: 9px 16px;
+            min-width: 105px;
             color: white;
             text-align: center;
         }
 
         .profile strong {
             display: block;
-            font-size: 12px;
-            margin-bottom: 5px;
+            font-size: 10px;
+            margin-bottom: 3px;
         }
 
         .profile span {
-            font-size: 11px;
-            color: #d2dfec;
+            font-size: 9px;
+            color: #c4d1df;
         }
 
         /* CONTENT */
@@ -219,37 +220,38 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 45px;
-            padding: 0 24px;
+            min-height: 40px;
+            padding: 0 20px;
             border: none;
             border-radius: 8px;
             text-decoration: none;
-            font-size: 13px;
+            font-size: 11px;
             font-weight: bold;
             cursor: pointer;
             transition: .2s;
         }
 
         .btn-primary {
-            background: #082d54;
+            background: #0c2d50;
             color: white;
         }
 
         .btn-primary:hover {
-            background: #174a78;
+            background: #194c7a;
         }
 
         .btn-secondary {
-            background: #edf3fa;
-            color: #355675;
-            border: 1px solid #d8e3ef;
+            background: #ffffff;
+            color: #0c2d50;
+            border: 1px solid #cbd8e6;
         }
 
         .btn-secondary:hover {
-            background: #dce7f3;
+            background: #edf4fc;
         }
 
-        @media (max-width: 1100px) {
+        /* RESPONSIVE */
+        @media (max-width: 1150px) {
             .navbar {
                 flex-wrap: wrap;
             }
@@ -258,7 +260,6 @@
                 order: 3;
                 width: 100%;
                 overflow-x: auto;
-                justify-content: flex-start;
             }
         }
 
@@ -280,8 +281,8 @@
             }
 
             .nav-menu a {
-                padding: 11px;
-                font-size: 11px;
+                padding: 10px;
+                font-size: 10px;
             }
 
             .form-card {
@@ -315,7 +316,7 @@
     <nav class="nav-menu">
         <a href="{{ route('admin.dashboard') }}">Dashboard</a>
 
-       <a href="{{ route('admin.paket.index') }}">Paket</a>
+        <a href="{{ route('admin.paket.index') }}">Paket</a>
 
         <a href="{{ route('admin.pelanggan.index') }}">Pelanggan</a>
 
@@ -323,9 +324,7 @@
 
         <a href="{{ route('admin.penugasan.index') }}">Penugasan</a>
 
-        <a href="{{ route('admin.penugasan.index') }}#setoran-cod">
-            Setoran COD
-        </a>
+        <a href="{{ route('admin.penugasan.index') }}#setoran-cod">Setoran COD</a>
     </nav>
 
     <div class="profile">

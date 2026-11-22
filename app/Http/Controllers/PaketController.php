@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class PaketController extends Controller
@@ -29,21 +30,37 @@ class PaketController extends Controller
     }
 
     /**
-     * Menampilkan seluruh data paket.
+     * Menampilkan data paket berdasarkan tanggal.
+     * Default: hanya paket yang masuk hari ini.
      */
-    public function index()
+    public function index(Request $request)
     {
         $this->pastikanAdmin();
 
+        // Validasi tanggal filter.
+        $request->validate([
+            'tanggal' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        // Jika tanggal tidak dipilih, gunakan tanggal hari ini.
+        $tanggal = $request->input('tanggal') ?: now()->toDateString();
+
+        // Mengambil paket berdasarkan tanggal masuk.
         $pakets = Paket::with('kurir')
+            ->whereDate('created_at', $tanggal)
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         $tarifs = Tarif::where('aktif', true)
             ->orderBy('zona')
             ->get();
 
-        return view('admin.paket.index', compact('pakets', 'tarifs'));
+        return view('admin.paket.index', compact(
+            'pakets',
+            'tarifs',
+            'tanggal'
+        ));
     }
 
     /**
@@ -208,21 +225,28 @@ class PaketController extends Controller
                 $zona,
                 $ongkir,
                 $biayaCod,
-                $nominalCod
-                ,
+                $nominalCod,
                 $totalBayar
             ) {
                 // Membuat nomor resi dengan urutan harian.
                 $tanggal = now()->format('ymd');
                 $prefix = 'PKE-' . $tanggal . '-';
 
+                // Hanya mengambil nomor resi dengan 4 digit angka.
+                // Resi historis seperti TEST01 tidak ikut dihitung.
                 $paketTerakhir = Paket::where(
                     'nomor_resi',
                     'like',
                     $prefix . '%'
                 )
+                    ->whereRaw(
+                        'nomor_resi REGEXP ?',
+                        ['^' . $prefix . '[0-9]{4}$']
+                    )
                     ->lockForUpdate()
-                    ->orderByDesc('nomor_resi')
+                    ->orderByRaw(
+                        'CAST(RIGHT(nomor_resi, 4) AS UNSIGNED) DESC'
+                    )
                     ->first();
 
                 $nomorUrut = $paketTerakhir
@@ -272,7 +296,6 @@ class PaketController extends Controller
                 return $paket;
             });
 
-            // Kembali ke halaman Data Paket.
             return redirect()
                 ->route('admin.paket.index')
                 ->with('success', 'Paket berhasil disimpan.')
@@ -289,6 +312,61 @@ class PaketController extends Controller
                 ->withErrors([
                     'simpan' => 'Paket gagal disimpan. Periksa struktur database dan coba kembali.',
                 ]);
+        }
+    }
+
+    /**
+     * Mengubah status paket dari Diterima menjadi Transit.
+     */
+    public function ubahStatusTransit(Paket $paket)
+    {
+        $this->pastikanAdmin();
+
+        try {
+            DB::transaction(function () use ($paket) {
+
+                // Mengunci data paket agar perubahan tidak bertabrakan.
+                $paket = Paket::whereKey($paket->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                // Hanya paket Diterima yang boleh menjadi Transit.
+                if ($paket->status !== 'Diterima') {
+                    throw ValidationException::withMessages([
+                        'status' => 'Hanya paket berstatus Diterima yang dapat diubah menjadi Transit.',
+                    ]);
+                }
+
+                // Memperbarui status paket.
+                $paket->update([
+                    'status' => 'Transit',
+                ]);
+
+                // Mencatat perubahan status ke riwayat.
+                app(RiwayatPaketService::class)->catatPerubahan(
+                    $paket,
+                    'Transit',
+                    'Paket telah diproses dan masuk ke tahap Transit.',
+                    Auth::id()
+                );
+            });
+
+            return redirect()
+                ->route('admin.paket.index')
+                ->with('success', 'Status paket berhasil diubah menjadi Transit.');
+
+        } catch (ValidationException $e) {
+            throw $e;
+
+        } catch (Throwable $e) {
+            Log::error('Gagal mengubah status paket menjadi Transit.', [
+                'paket_id' => $paket->id,
+                'message' => $e->getMessage(),
+            ]);
+
+            return back()->withErrors([
+                'status' => 'Status paket gagal diubah. Silakan coba kembali.',
+            ]);
         }
     }
 }

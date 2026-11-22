@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -261,6 +260,26 @@
             background: #174a78;
         }
 
+        .btn-retur {
+            background: #a52b2b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 7px 13px;
+            font-size: 9px;
+            cursor: pointer;
+        }
+
+        .btn-retur:hover {
+            background: #812020;
+        }
+
+        .catatan-gagal {
+            max-width: 220px;
+            white-space: normal;
+            line-height: 1.5;
+        }
+
         /* STATUS */
         .status-belum {
             color: #a56b19;
@@ -520,6 +539,123 @@
     </section>
 
 
+    <!-- PENANGANAN GAGAL KIRIM -->
+    <section class="panel">
+
+        <div class="panel-heading">
+            <h2>Penanganan gagal kirim</h2>
+            <p>Paket gagal kirim dapat ditugaskan ulang maksimal satu kali. Setelah gagal kirim kedua, paket harus diproses menjadi Retur.</p>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nomor Resi</th>
+                        <th>Tujuan</th>
+                        <th>Percobaan</th>
+                        <th>Catatan Gagal</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @forelse($paketGagalKirim as $paket)
+
+                        <tr>
+                            <td class="resi">
+                                {{ $paket->nomor_resi }}
+                            </td>
+
+                            <td>
+                                {{ $paket->kota_tujuan }}
+                            </td>
+
+                            <td>
+                                {{ (int) $paket->percobaan_pengiriman }} / 2
+                            </td>
+
+                            <td class="catatan-gagal">
+                                {{ $paket->catatan_gagal ?: '-' }}
+                            </td>
+
+                            <td>
+                                @if((int) $paket->percobaan_pengiriman < 2)
+
+                                    <form
+                                        action="{{ route('admin.penugasan.store') }}"
+                                        method="POST"
+                                    >
+                                        @csrf
+
+                                        <input
+                                            type="hidden"
+                                            name="paket_ids[]"
+                                            value="{{ $paket->id }}"
+                                        >
+
+                                        <select
+                                            name="penugasan[{{ $paket->id }}]"
+                                            class="kurir-select"
+                                            required
+                                        >
+                                            <option value="">Pilih kurir aktif</option>
+
+                                            @foreach($kurirs as $kurir)
+                                                <option value="{{ $kurir->id }}">
+                                                    {{ $kurir->kode_kurir }} - {{ $kurir->nama_kurir }}
+                                                    ({{ $kurir->jumlah_paket_aktif }}/20)
+                                                </option>
+                                            @endforeach
+                                        </select>
+
+                                        <button type="submit" class="btn-catat">
+                                            Tugaskan Ulang
+                                        </button>
+                                    </form>
+
+                                @else
+
+                                    <form
+                                        action="{{ route('admin.penugasan.retur', $paket->id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Proses paket ini menjadi Retur?')"
+                                    >
+                                        @csrf
+
+                                        <button type="submit" class="btn-retur">
+                                            Proses Retur
+                                        </button>
+                                    </form>
+
+                                @endif
+                            </td>
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="5" class="empty-data">
+                                Belum ada paket dengan status Gagal Kirim.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="section-note">
+            Batas gagal kirim adalah 2 kali. Paket yang sudah mencapai percobaan kedua tidak dapat dikirim ulang dan harus diproses menjadi Retur.
+        </div>
+
+    </section>
+
+
     <!-- SETORAN COD -->
     <section class="panel" id="setoran-cod">
 
@@ -613,7 +749,12 @@
 
 <script>
     const checkboxPaket = document.querySelectorAll('.paket-checkbox');
-    const pilihanKurir = document.querySelectorAll('.kurir-select');
+
+    // Hanya dropdown pada form penugasan awal yang memakai perhitungan muatan.
+    const pilihanKurir = document.querySelectorAll(
+        '#formPenugasan .kurir-select'
+    );
+
     const formPenugasan = document.getElementById('formPenugasan');
     const btnTugaskan = document.getElementById('btnTugaskan');
 
@@ -625,8 +766,9 @@
                 valid = true;
 
                 const id = checkbox.value;
+
                 const select = document.querySelector(
-                    '.kurir-select[data-paket="' + id + '"]'
+                    '#formPenugasan .kurir-select[data-paket="' + id + '"]'
                 );
 
                 if (!select || !select.value) {
@@ -667,7 +809,7 @@
                 adaPaket = true;
 
                 const select = document.querySelector(
-                    '.kurir-select[data-paket="' + checkbox.value + '"]'
+                    '#formPenugasan .kurir-select[data-paket="' + checkbox.value + '"]'
                 );
 
                 if (!select || !select.value) {
@@ -679,6 +821,7 @@
         if (!adaPaket || !valid) {
             event.preventDefault();
             alert('Pilih paket dan kurir terlebih dahulu.');
+            return;
         }
 
         pilihanKurir.forEach(function(select) {

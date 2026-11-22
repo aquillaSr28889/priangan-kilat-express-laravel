@@ -18,7 +18,7 @@
             color: #102f53;
         }
 
-        /* NAVBAR SAMA DENGAN DASHBOARD ADMIN */
+        /* NAVBAR */
         .navbar {
             min-height: 76px;
             background: #0c2d50;
@@ -70,15 +70,14 @@
             white-space: nowrap;
         }
 
-        .nav-menu a.active {
-            background: #194c7a;
-            color: white;
-            font-weight: bold;
-        }
-
+        .nav-menu a.active,
         .nav-menu a:hover {
             background: #194c7a;
             color: white;
+        }
+
+        .nav-menu a.active {
+            font-weight: bold;
         }
 
         .profile {
@@ -101,7 +100,7 @@
             color: #c4d1df;
         }
 
-        /* KONTEN UTAMA SAMA DENGAN DASHBOARD */
+        /* KONTEN UTAMA */
         .main-content {
             padding: 28px 32px 35px;
             max-width: 1600px;
@@ -239,16 +238,24 @@
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
+            transition: .2s;
         }
 
         .btn-submit:hover {
             background: #194c7a;
         }
 
-        /* RINGKASAN BIAYA */
+        /* RINGKASAN BIAYA NAVY */
         .summary-card {
             position: sticky;
             top: 20px;
+            background: #0c2d50;
+            color: white;
+            border: none;
+        }
+
+        .summary-card .card-title {
+            color: white;
         }
 
         .summary-row {
@@ -257,16 +264,16 @@
             align-items: center;
             gap: 12px;
             padding: 17px 0;
-            border-bottom: 1px solid #e8edf3;
+            border-bottom: 1px solid rgba(255,255,255,.15);
             font-size: 12px;
         }
 
         .summary-row span {
-            color: #8296ae;
+            color: #b9c9db;
         }
 
         .summary-row strong {
-            color: #244365;
+            color: white;
             text-align: right;
         }
 
@@ -281,8 +288,8 @@
         }
 
         .summary-total strong {
-            color: #173b67;
-            font-size: 19px;
+            color: #ffb34d;
+            font-size: 21px;
             text-align: right;
         }
 
@@ -299,29 +306,30 @@
             margin-bottom: 4px;
         }
 
-        .info-cod {
-            background: #eff5fc;
-            border: 1px solid #dbe8f7;
-            color: #49617e;
-        }
-
-        .info-cod strong {
-            color: #173b67;
-        }
-
+        .info-cod,
         .info-tarif {
-            background: #fff9e9;
-            border: 1px solid #f2e4b8;
-            color: #80631c;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.15);
+            color: #d5e1ee;
         }
 
+        .info-cod strong,
         .info-tarif strong {
-            color: #80631c;
+            color: white;
         }
 
         .info-tarif ul {
             padding-left: 17px;
             margin: 0;
+        }
+
+        .summary-note {
+            color: #b9c9db;
+            font-size: 10px;
+            line-height: 1.65;
+            margin-top: 15px;
+            padding-top: 13px;
+            border-top: 1px solid rgba(255,255,255,.15);
         }
 
         /* RESPONSIVE */
@@ -400,9 +408,9 @@
             <a href="{{ route('admin.dashboard') }}">Dashboard</a>
             <a href="{{ route('admin.paket.index') }}" class="active">Paket</a>
             <a href="{{ route('admin.pelanggan.index') }}">Pelanggan</a>
-            <a href="#">Kurir</a>
-            <a href="#">Penugasan</a>
-            <a href="#">Setoran COD</a>
+            <a href="{{ route('admin.kurir.index') }}">Kurir</a>
+            <a href="{{ route('admin.penugasan.index') }}">Penugasan</a>
+            <a href="{{ route('admin.penugasan.index') }}#setoran-cod">Setoran COD</a>
         </nav>
 
         <div class="profile">
@@ -455,58 +463,68 @@
 
                         <div class="form-group">
                             <label class="form-label">Nomor Resi</label>
-                            <input type="text"
-                                   class="form-control"
-                                   value="Dibuat otomatis saat disimpan"
-                                   readonly>
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="Dibuat otomatis saat disimpan"
+                                readonly
+                            >
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">
                                 Nama Pengirim <span class="required">*</span>
                             </label>
-                            <input type="text"
-                                   name="nama_pengirim"
-                                   class="form-control"
-                                   value="{{ old('nama_pengirim') }}"
-                                   placeholder="Masukkan nama pengirim"
-                                   required>
+                            <input
+                                type="text"
+                                name="nama_pengirim"
+                                class="form-control"
+                                value="{{ old('nama_pengirim') }}"
+                                placeholder="Masukkan nama pengirim"
+                                required
+                            >
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">
                                 No. HP Pengirim <span class="required">*</span>
                             </label>
-                            <input type="tel"
-                                   name="telepon_pengirim"
-                                   class="form-control"
-                                   value="{{ old('telepon_pengirim') }}"
-                                   placeholder="08xxxxxxxxxx"
-                                   required>
+                            <input
+                                type="tel"
+                                name="telepon_pengirim"
+                                class="form-control"
+                                value="{{ old('telepon_pengirim') }}"
+                                placeholder="08xxxxxxxxxx"
+                                required
+                            >
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">
                                 Nama Penerima <span class="required">*</span>
                             </label>
-                            <input type="text"
-                                   name="nama_penerima"
-                                   class="form-control"
-                                   value="{{ old('nama_penerima') }}"
-                                   placeholder="Masukkan nama penerima"
-                                   required>
+                            <input
+                                type="text"
+                                name="nama_penerima"
+                                class="form-control"
+                                value="{{ old('nama_penerima') }}"
+                                placeholder="Masukkan nama penerima"
+                                required
+                            >
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">
                                 No. HP Penerima <span class="required">*</span>
                             </label>
-                            <input type="tel"
-                                   name="telepon_penerima"
-                                   class="form-control"
-                                   value="{{ old('telepon_penerima') }}"
-                                   placeholder="08xxxxxxxxxx"
-                                   required>
+                            <input
+                                type="tel"
+                                name="telepon_penerima"
+                                class="form-control"
+                                value="{{ old('telepon_penerima') }}"
+                                placeholder="08xxxxxxxxxx"
+                                required
+                            >
                         </div>
 
                     </div>
@@ -521,12 +539,14 @@
                             <label class="form-label">
                                 Kota Tujuan <span class="required">*</span>
                             </label>
-                            <input type="text"
-                                   name="kota_tujuan"
-                                   class="form-control"
-                                   value="{{ old('kota_tujuan') }}"
-                                   placeholder="Contoh: Bandung"
-                                   required>
+                            <input
+                                type="text"
+                                name="kota_tujuan"
+                                class="form-control"
+                                value="{{ old('kota_tujuan') }}"
+                                placeholder="Contoh: Bandung"
+                                required
+                            >
                         </div>
 
                         <div class="form-group">
@@ -538,8 +558,10 @@
                                 <option value="">Pilih zona tujuan</option>
 
                                 @foreach ($tarifs as $tarif)
-                                    <option value="{{ $tarif->zona }}"
-                                        {{ old('zona') == $tarif->zona ? 'selected' : '' }}>
+                                    <option
+                                        value="{{ $tarif->zona }}"
+                                        {{ old('zona') == $tarif->zona ? 'selected' : '' }}
+                                    >
                                         Zona {{ $tarif->zona }} - {{ $tarif->nama_zona }}
                                     </option>
                                 @endforeach
@@ -551,10 +573,12 @@
                             <label class="form-label">
                                 Alamat Tujuan <span class="required">*</span>
                             </label>
-                            <textarea name="alamat_tujuan"
-                                      class="form-control"
-                                      placeholder="Masukkan alamat lengkap penerima"
-                                      required>{{ old('alamat_tujuan') }}</textarea>
+                            <textarea
+                                name="alamat_tujuan"
+                                class="form-control"
+                                placeholder="Masukkan alamat lengkap penerima"
+                                required
+                            >{{ old('alamat_tujuan') }}</textarea>
                         </div>
 
                     </div>
@@ -569,32 +593,40 @@
                             <label class="form-label">
                                 Berat (kg) <span class="required">*</span>
                             </label>
-                            <input type="number"
-                                   name="berat"
-                                   id="berat"
-                                   class="form-control"
-                                   min="0.1"
-                                   step="0.1"
-                                   value="{{ old('berat') }}"
-                                   placeholder="Contoh: 2.5"
-                                   required>
+                            <input
+                                type="number"
+                                name="berat"
+                                id="berat"
+                                class="form-control"
+                                min="0.1"
+                                step="0.1"
+                                value="{{ old('berat') }}"
+                                placeholder="Contoh: 2.5"
+                                required
+                            >
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">
                                 Jenis Layanan <span class="required">*</span>
                             </label>
-                            <select name="jenis_layanan"
-                                    id="jenis_layanan"
-                                    class="form-select"
-                                    required>
+                            <select
+                                name="jenis_layanan"
+                                id="jenis_layanan"
+                                class="form-select"
+                                required
+                            >
                                 <option value="">Pilih layanan</option>
-                                <option value="Reguler"
-                                    {{ old('jenis_layanan') == 'Reguler' ? 'selected' : '' }}>
+                                <option
+                                    value="Reguler"
+                                    {{ old('jenis_layanan') == 'Reguler' ? 'selected' : '' }}
+                                >
                                     Reguler
                                 </option>
-                                <option value="Express"
-                                    {{ old('jenis_layanan') == 'Express' ? 'selected' : '' }}>
+                                <option
+                                    value="Express"
+                                    {{ old('jenis_layanan') == 'Express' ? 'selected' : '' }}
+                                >
                                     Express
                                 </option>
                             </select>
@@ -604,17 +636,23 @@
                             <label class="form-label">
                                 Pembayaran <span class="required">*</span>
                             </label>
-                            <select name="jenis_pembayaran"
-                                    id="jenis_pembayaran"
-                                    class="form-select"
-                                    required>
+                            <select
+                                name="jenis_pembayaran"
+                                id="jenis_pembayaran"
+                                class="form-select"
+                                required
+                            >
                                 <option value="">Pilih pembayaran</option>
-                                <option value="Non-COD"
-                                    {{ old('jenis_pembayaran') == 'Non-COD' ? 'selected' : '' }}>
+                                <option
+                                    value="Non-COD"
+                                    {{ old('jenis_pembayaran') == 'Non-COD' ? 'selected' : '' }}
+                                >
                                     Non-COD
                                 </option>
-                                <option value="COD"
-                                    {{ old('jenis_pembayaran') == 'COD' ? 'selected' : '' }}>
+                                <option
+                                    value="COD"
+                                    {{ old('jenis_pembayaran') == 'COD' ? 'selected' : '' }}
+                                >
                                     COD
                                 </option>
                             </select>
@@ -622,22 +660,26 @@
 
                         <div class="form-group">
                             <label class="form-label">Nominal COD (Rp)</label>
-                            <input type="number"
-                                   name="nominal_cod"
-                                   id="nominal_cod"
-                                   class="form-control"
-                                   min="1"
-                                   step="1"
-                                   value="{{ old('nominal_cod') }}"
-                                   placeholder="Masukkan nominal COD"
-                                   {{ old('jenis_pembayaran') == 'COD' ? '' : 'disabled' }}>
+                            <input
+                                type="number"
+                                name="nominal_cod"
+                                id="nominal_cod"
+                                class="form-control"
+                                min="1"
+                                step="1"
+                                value="{{ old('nominal_cod') }}"
+                                placeholder="Masukkan nominal COD"
+                                {{ old('jenis_pembayaran') == 'COD' ? '' : 'disabled' }}
+                            >
                         </div>
 
                         <div class="form-group full">
                             <label class="form-label">Catatan Paket (Opsional)</label>
-                            <textarea name="catatan"
-                                      class="form-control"
-                                      placeholder="Tambahkan catatan jika diperlukan">{{ old('catatan') }}</textarea>
+                            <textarea
+                                name="catatan"
+                                class="form-control"
+                                placeholder="Tambahkan catatan jika diperlukan"
+                            >{{ old('catatan') }}</textarea>
                         </div>
 
                     </div>
@@ -683,6 +725,12 @@
                         <li>Berat dibulatkan ke atas dengan minimum 1 kg.</li>
                         <li>Layanan Express memiliki tambahan biaya 50%.</li>
                     </ul>
+                </div>
+
+                <div class="summary-note">
+                    Catatan: Perhitungan biaya pada halaman ini merupakan estimasi.
+                    Total pembayaran akhir akan dihitung dan divalidasi kembali oleh sistem
+                    saat paket disimpan.
                 </div>
 
             </aside>

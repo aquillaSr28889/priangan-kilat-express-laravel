@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -19,7 +18,6 @@
             color: #173b62;
         }
 
-        /* NAVBAR */
         .navbar {
             min-height: 76px;
             background: #0c2d50;
@@ -71,15 +69,14 @@
             white-space: nowrap;
         }
 
-        .nav-menu a.active {
-            background: #194c7a;
-            color: white;
-            font-weight: bold;
-        }
-
+        .nav-menu a.active,
         .nav-menu a:hover {
             background: #194c7a;
             color: white;
+        }
+
+        .nav-menu a.active {
+            font-weight: bold;
         }
 
         .profile {
@@ -102,7 +99,35 @@
             color: #c4d1df;
         }
 
-        /* MAIN CONTENT */
+        /* AKUN ADMIN DAN LOGOUT */
+        .navbar-account {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            border: 1px solid #d95364;
+            background: transparent;
+            color: white;
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #d95364;
+        }
+
         .container {
             padding: 27px 5.5%;
             max-width: 1600px;
@@ -359,7 +384,7 @@
         }
 
         /* RESPONSIVE */
-        @media (max-width: 1050px) {
+        @media (max-width: 1100px) {
             .navbar {
                 flex-wrap: wrap;
             }
@@ -409,13 +434,26 @@
             .page-heading h1 {
                 font-size: 21px;
             }
+
+            .navbar-account {
+                margin-left: auto;
+                gap: 6px;
+            }
+
+            .profile {
+                min-width: auto;
+                padding: 8px 10px;
+            }
+
+            .logout-btn {
+                padding: 9px 10px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<!-- NAVBAR -->
 <header class="navbar">
 
     <a href="{{ route('admin.dashboard') }}" class="brand">
@@ -427,38 +465,34 @@
         </div>
     </a>
 
-    <!-- NAVIGASI SUDAH DISAMBUNGKAN -->
     <nav class="nav-menu">
-
-        <a href="{{ route('admin.dashboard') }}">
-            Dashboard
-        </a>
-
-       <a href="{{ route('admin.paket.index') }}">Paket</a>
-            Paket
-        </a>
-
-        <a href="{{ route('admin.pelanggan.index') }}" class="active">
-            Pelanggan
-        </a>
-
-        <a href="{{ route('admin.kurir.index') }}">
-            Kurir
-        </a>
-
-        <a href="{{ route('admin.penugasan.index') }}">
-            Penugasan
-        </a>
-
-        <a href="{{ route('admin.penugasan.index') }}#setoran-cod">
-            Setoran COD
-        </a>
-
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+        <a href="{{ route('admin.paket.index') }}">Paket</a>
+        <a href="{{ route('admin.pelanggan.index') }}" class="active">Pelanggan</a>
+        <a href="{{ route('admin.kurir.index') }}">Kurir</a>
+        <a href="{{ route('admin.penugasan.index') }}">Penugasan</a>
+        <a href="{{ route('admin.penugasan.index') }}#setoran-cod">Setoran COD</a>
     </nav>
 
-    <div class="profile">
-        <strong>ADMIN</strong>
-        <span>{{ auth()->user()->name ?? 'Admin' }}</span>
+    <div class="navbar-account">
+
+        <div class="profile">
+            <strong>ADMIN</strong>
+            <span>{{ auth()->user()->name ?? 'Admin' }}</span>
+        </div>
+
+        <form action="{{ route('logout') }}" method="POST" class="logout-form">
+            @csrf
+
+            <button
+                type="submit"
+                class="logout-btn"
+                onclick="return confirm('Yakin ingin keluar dari akun Admin?')"
+            >
+                Keluar
+            </button>
+        </form>
+
     </div>
 
 </header>
@@ -497,7 +531,8 @@
             <div class="search-row">
 
                 <form action="{{ route('admin.pelanggan.index') }}"
-                      method="GET" class="search-box">
+                      method="GET"
+                      class="search-box">
 
                     <span class="search-icon">⌕</span>
 

@@ -2,7 +2,7 @@
 
 **Sistem Informasi Manajemen Ekspedisi Berbasis Web dan Android**
 
-Repository: [aquillaSr28889/priangan-kilat-express-laravel](https://github.com/aquillaSr28889/priangan-kilat-express-laravel)
+Repository: https://github.com/aquillaSr28889/priangan-kilat-express-laravel
 
 ---
 
@@ -12,9 +12,9 @@ Priangan Kilat Express (PKE) merupakan sistem informasi manajemen ekspedisi yang
 
 Sistem ini terdiri dari website berbasis Laravel yang digunakan oleh Admin dan Manajer, serta aplikasi Android yang digunakan oleh Kurir. Kedua aplikasi terhubung melalui REST API dan menggunakan database MySQL yang sama.
 
-Pengembangan sistem ini bertujuan untuk menggantikan proses pencatatan manual agar pengelolaan pengiriman lebih terstruktur, mengurangi kesalahan nomor resi, mengotomatisasi perhitungan ongkos kirim, membatasi jumlah paket yang dibawa kurir, serta mempermudah pemantauan status pengiriman dan pencatatan setoran COD.
+Sistem ini dibuat untuk membantu menggantikan pencatatan manual agar pengelolaan pengiriman lebih terstruktur, mengurangi kesalahan nomor resi, mengotomatisasi perhitungan ongkos kirim, membatasi jumlah paket yang dibawa kurir, serta mempermudah pemantauan status pengiriman dan pencatatan setoran COD.
 
-Sistem memiliki tiga jenis pengguna utama:
+Terdapat tiga jenis pengguna utama:
 
 1. **Admin:** Mengelola data pelanggan, kurir, paket, penugasan, import CSV, dan pencatatan setoran COD.
 2. **Manajer:** Mengelola tarif pengiriman berdasarkan zona serta melihat laporan pengiriman, pendapatan, dan rekap COD.
@@ -27,14 +27,14 @@ Pelanggan juga dapat melakukan pengecekan status pengiriman menggunakan nomor re
 Teknologi yang digunakan dalam pengembangan sistem Priangan Kilat Express:
 
 - **Bahasa Pemrograman Backend:** PHP 8.2.12.
-- **Framework Backend:** Laravel 12.72.0, digunakan untuk mengelola proses bisnis, autentikasi, routing, controller, dan komunikasi dengan database.
-- **Database:** MySQL, digunakan untuk menyimpan data pengguna, pelanggan, kurir, paket, tarif, riwayat pengiriman, dan setoran COD.
-- **ORM:** Laravel Eloquent, digunakan untuk mengelola hubungan dan operasi data pada database.
-- **Frontend Web:** Blade Template, HTML, CSS, dan JavaScript untuk membangun antarmuka website.
-- **REST API:** Digunakan sebagai penghubung antara website Laravel dengan aplikasi Android kurir.
-- **Autentikasi API:** Laravel Sanctum, digunakan untuk autentikasi kurir menggunakan bearer token.
-- **Aplikasi Android:** Kotlin dan XML, digunakan untuk membangun aplikasi operasional kurir.
-- **Komunikasi Android:** Retrofit, digunakan untuk mengirim dan menerima data dari REST API Laravel.
+- **Framework Backend:** Laravel 12.72.0.
+- **Database:** MySQL.
+- **ORM:** Laravel Eloquent.
+- **Frontend Web:** Blade Template, HTML, CSS, dan JavaScript.
+- **REST API:** Penghubung website Laravel dengan aplikasi Android.
+- **Autentikasi API:** Laravel Sanctum menggunakan bearer token.
+- **Aplikasi Android:** Kotlin dan XML.
+- **Komunikasi Android:** Retrofit.
 - **Lingkungan Pengembangan:** Laragon, Visual Studio Code, dan Android Studio.
 - **Pengujian API:** Postman.
 
@@ -131,7 +131,7 @@ php artisan serve --host=0.0.0.0 --port=8000
 Alamat akses lokal:
 
 - **Tracking Publik:** `http://127.0.0.1:8000`
-- **Login Admin:** `http://127.0.0.1:8000/login`
+- **Login Website:** `http://127.0.0.1:8000/login`
 - **Dashboard Admin:** `http://127.0.0.1:8000/admin/dashboard`
 - **Dashboard Manajer:** `http://127.0.0.1:8000/manajer/dashboard`
 
@@ -142,7 +142,7 @@ Aplikasi Android PKE digunakan oleh kurir untuk menjalankan aktivitas pengantara
 ### 1. Persiapan jaringan
 
 - Jalankan server Laravel pada laptop.
-- Pastikan laptop dan HP Android terhubung ke jaringan Wi-Fi atau hotspot yang sama.
+- Pastikan HP Android dan laptop terhubung melalui jaringan hotspot atau Wi-Fi yang sama.
 - Cari alamat IPv4 laptop melalui Command Prompt menggunakan perintah:
 
 ```bash
@@ -153,13 +153,15 @@ ipconfig
 
 Buka project Android melalui Android Studio.
 
-Cari file `ApiClient.kt`, kemudian sesuaikan alamat server dengan IP laptop:
+Cari file `ApiClient.kt`, kemudian sesuaikan alamat server dengan IP laptop.
+
+Konfigurasi IP laptop saat ini:
 
 ```kotlin
-private const val BASE_URL = "http://192.168.1.5:8000/api/"
+private const val BASE_URL = "http://10.23.5.102:8000/api/"
 ```
 
-Alamat tersebut merupakan contoh konfigurasi yang digunakan pada pengembangan proyek ini. Jika IP laptop berubah, sesuaikan kembali alamatnya.
+Alamat tersebut merupakan IP yang terlihat pada konfigurasi jaringan laptop saat dokumentasi ini dibuat. Jika IP berubah, sesuaikan kembali alamatnya.
 
 Jangan menggunakan `localhost` atau `127.0.0.1` sebagai alamat server ketika aplikasi dijalankan melalui HP fisik.
 
@@ -188,49 +190,34 @@ Aplikasi menyediakan fitur:
 
 # 5. Akun Uji
 
-Sistem memiliki tiga jenis akun berdasarkan hak akses pengguna.
+Berikut akun yang dapat digunakan penguji untuk mencoba sistem Priangan Kilat Express.
 
-### 1. Admin
+### 1. Admin (Website)
 
-**Platform:** Website Laravel.
+- **Username:** `admin`
+- **Password:** `Admin12345`
+- **Keterangan:** Mengelola data pelanggan, kurir, paket, penugasan, import CSV, dan setoran COD.
 
-Hak akses:
-- Mengelola data pelanggan.
-- Mengelola data kurir.
-- Menginput dan mengelola paket.
-- Mengubah status paket sesuai alur.
-- Melakukan penugasan dan penugasan ulang kurir.
-- Mengelola import CSV.
-- Mencatat setoran COD.
-- Memproses retur paket sesuai ketentuan.
+### 2. Manajer (Website)
 
-### 2. Manajer
+- **Username:** `manajer`
+- **Password:** `Manajer12345`
+- **Keterangan:** Mengelola tarif zona dan melihat laporan pengiriman, pendapatan, serta rekap COD.
 
-**Platform:** Website Laravel.
+### 3. Kurir (Aplikasi Android)
 
-Hak akses:
-- Melihat dashboard Manajer.
-- Mengubah tarif pengiriman berdasarkan zona.
-- Melihat laporan pengiriman.
-- Melihat pendapatan per zona.
-- Melihat rekap COD per kurir.
-- Memantau COD yang sudah dan belum disetor.
+- **Kode Kurir:** `KUR-001`
+- **Password:** Sesuai password yang telah diatur oleh Admin.
+- **Keterangan:** Digunakan untuk menguji login, daftar paket, perubahan status pengiriman, riwayat, dan fitur COD.
 
-Manajer tidak memiliki hak untuk menggunakan fitur khusus Admin.
+### 4. Kurir Pengujian Batas 20 Paket (Aplikasi Android)
 
-### 3. Kurir
+- **Kode Kurir:** `KUR-04`
+- **Nama:** Dewi Saputra
+- **Password:** Sesuai password akun kurir.
+- **Keterangan:** Digunakan untuk menguji kapasitas maksimal 20 paket berstatus Dikirim dan penolakan penugasan paket ke-21.
 
-**Platform:** Aplikasi Android.
-
-Akun kurir dibuat dan dikelola oleh Admin.
-
-Informasi login:
-- Kode Kurir: menggunakan kode kurir yang terdaftar pada sistem.
-- Password: menggunakan password yang diberikan oleh Admin.
-- Password minimal 8 karakter.
-- Kurir wajib mengganti password apabila akun memiliki kewajiban ganti password.
-
-**Catatan:** Kredensial akun uji mengikuti akun yang tersedia pada database proyek. Password akun tidak dicantumkan dalam repository publik.
+**Catatan:** Pastikan akun kurir dan password yang dicantumkan benar-benar tersedia dan dapat digunakan pada database yang dipakai saat pengujian.
 
 # 6. Letak Berkas
 
@@ -280,11 +267,7 @@ Lokasi:
 resources/views/
 ```
 
-Berisi tampilan halaman:
-- Admin.
-- Manajer.
-- Login.
-- Tracking publik.
+Berisi tampilan halaman Admin, Manajer, Login, dan Tracking Publik.
 
 ### 5. Database
 
@@ -312,8 +295,9 @@ Digunakan untuk konfigurasi autentikasi API menggunakan Laravel Sanctum.
 Source code aplikasi kurir dikelola melalui project Android Studio.
 
 Bagian penting meliputi:
-- Konfigurasi API client.
-- Retrofit API service.
+
+- Konfigurasi API Client.
+- Retrofit API Service.
 - Model data.
 - Login dan autentikasi.
 - Daftar paket.
@@ -321,6 +305,14 @@ Bagian penting meliputi:
 - Riwayat pengantaran.
 - Informasi COD.
 - Ganti password.
+
+### 8. Dokumentasi dan APK
+
+Dokumentasi dan file pendukung proyek ditempatkan pada folder berikut apabila sudah tersedia di repository:
+
+- `docs/erd/` — Diagram ERD.
+- `docs/uml/` — State Diagram dan dokumentasi UML.
+- `apk/` — File APK aplikasi kurir.
 
 # 7. Keputusan dan Aturan Sistem
 
@@ -376,28 +368,28 @@ Alur status pengiriman:
 
 ```text
 Diterima
-    |
-    v
+   |
+   v
 Transit
-    |
-    v
+   |
+   v
 Dikirim
-    |
-    +------> Terkirim
-    |
-    +------> Gagal Kirim
-                 |
-                 v
+   |
+   +------> Terkirim
+   |
+   +------> Gagal Kirim
+                |
+                v
           Penugasan Ulang
-                 |
-                 v
+                |
+                v
              Dikirim
-                 |
-                 v
+                |
+                v
             Gagal Kirim
-                 |
-                 v
-               Retur
+                |
+                v
+              Retur
 ```
 
 Perubahan status harus mengikuti tahapan yang telah ditentukan. Sistem menolak perubahan status yang melompati tahapan.
@@ -408,9 +400,7 @@ Status Terkirim dan Retur merupakan status akhir.
 
 Setiap kurir hanya boleh membawa maksimal 20 paket dengan status Dikirim secara bersamaan.
 
-Sistem menolak penugasan apabila kapasitas kurir sudah mencapai 20 paket.
-
-Kurir yang tidak aktif tidak dapat menerima penugasan baru.
+Sistem menolak penugasan apabila kapasitas kurir sudah mencapai 20 paket. Kurir yang tidak aktif juga tidak dapat menerima penugasan baru.
 
 ### 7. Pembatasan Gagal Kirim
 
@@ -441,23 +431,50 @@ Autentikasi API kurir menggunakan Laravel Sanctum.
 Daftar pemeriksaan penerimaan berdasarkan 14 butir wajib UKK RPL 2026/2027 Soal 2 Varian B (Ekspedisi).
 
 | No. | Butir Penilaian | Langkah Pengujian |
-|---:|---|---|
-| 1 | Input paket, nomor resi otomatis unik harian, dan validasi nomor telepon. | Login Admin, input paket baru, periksa nomor resi, lalu uji validasi nomor telepon. |
-| 2 | Ongkir otomatis berdasarkan zona dan berat, pembulatan ke atas minimal 1 kg, Express +50%, serta harga paket lama tetap. | Input paket Reguler dan Express, bandingkan hasil perhitungan, ubah tarif Manajer, lalu periksa paket lama. |
-| 3 | Status paket berjenjang, tidak dapat melompati tahapan, Terkirim dan Retur merupakan status akhir. | Uji perubahan status Diterima, Transit, Dikirim, Terkirim, dan Retur. |
-| 4 | Riwayat setiap perubahan status mencatat waktu dan pelaku perubahan. | Ubah status paket melalui Admin dan Android, kemudian periksa riwayat paket. |
-| 5 | Gagal kirim maksimal dua kali, penugasan ulang setelah kegagalan pertama, dan Retur setelah kegagalan kedua. | Uji dua kali gagal kirim, kemudian coba penugasan ulang dan proses Retur. |
-| 6 | Penugasan kurir dengan batas maksimal 20 paket Dikirim dan larangan penugasan kepada kurir nonaktif. | Tugaskan 20 paket kepada kurir, lalu coba menugaskan paket ke-21. Uji juga kurir nonaktif. |
-| 7 | Tracking publik tanpa login dan penyamaran nomor telepon penerima. | Buka halaman tracking tanpa login, masukkan nomor resi, periksa informasi yang ditampilkan. |
-| 8 | Biaya COD 2% minimal Rp2.000, pencatatan setoran per paket, pencegahan setoran ganda, dan rekap COD. | Buat paket COD, proses hingga Terkirim, catat setoran, lalu coba mencatat setoran yang sama kembali. |
-| 9 | Laporan pengiriman, pendapatan per zona, dan rekap COD berdasarkan periode dengan akses khusus Manajer. | Login Manajer, buka laporan, gunakan filter tanggal, dan periksa pembatasan akses Admin. |
-| 10 | Import CSV data kurir, pelanggan, dan paket historis serta penanganan data yang memerlukan verifikasi. | Impor data CSV melalui Admin dan periksa hasil data yang berhasil diproses serta paket yang perlu diverifikasi. |
-| 11 | Integrasi API Pusat Wilayah menggunakan API key dan fallback zona manual apabila API tidak tersedia atau kota tidak dikenal. | Uji pencarian kota dan coba kondisi API tidak tersedia, kemudian periksa pilihan zona manual. |
-| 12 | Autentikasi REST API kurir menggunakan Sanctum, akun kurir, password minimal 8 karakter, wajib ganti password, dan logout. | Login melalui Android, uji pergantian password, akses endpoint menggunakan token, dan lakukan logout. |
-| 13 | Aplikasi Android menampilkan paket Dikirim milik kurir dan memungkinkan perubahan status menjadi Terkirim atau Gagal Kirim dengan catatan. | Login sebagai kurir, periksa paket miliknya, lalu uji perubahan status dan catatan gagal kirim. |
-| 14 | Aplikasi Android menampilkan paket COD Terkirim dan total nominal COD yang belum disetor. | Buka menu COD pada Android dan cocokkan daftar serta total COD dengan data server. |
+| 1 | Input paket baru, nomor resi otomatis unik, dan validasi nomor telepon. | Login Admin, input paket baru, periksa nomor resi yang dihasilkan, lalu uji validasi nomor telepon. |
+| 2 | Perhitungan ongkir berdasarkan zona dan berat, pembulatan minimal 1 kg, Express +50%, biaya COD 2% minimal Rp2.000, serta snapshot tarif. | Input paket Reguler dan Express, periksa perhitungan ongkir dan COD, ubah tarif zona melalui Manajer, lalu pastikan ongkir paket lama tidak berubah. |
+| 3 | Perubahan status paket sesuai tahapan, tidak dapat melompati proses, serta Terkirim dan Retur sebagai status akhir. | Uji perubahan status paket dari Diterima, Transit, Dikirim, hingga Terkirim atau Gagal Kirim dan Retur. |
+| 4 | Riwayat perubahan status paket mencatat waktu dan pelaku perubahan. | Ubah status paket melalui Admin dan aplikasi Android, kemudian periksa riwayat perubahan paket. |
+| 5 | Gagal kirim maksimal dua kali, penugasan ulang setelah kegagalan pertama, dan proses Retur setelah kegagalan kedua. | Uji gagal kirim pertama, lakukan penugasan ulang, lalu uji gagal kirim kedua dan pastikan paket hanya dapat diproses menjadi Retur. |
+| 6 | Pembatasan kapasitas kurir maksimal 20 paket berstatus Dikirim dan larangan penugasan kepada kurir nonaktif. | Tugaskan 20 paket kepada KUR-04, kemudian coba tugaskan paket ke-21 dan periksa penolakan sistem. Uji juga penugasan kepada kurir nonaktif. |
+| 7 | Tracking publik tanpa login dengan penyamaran nomor telepon penerima dan pembatasan informasi pribadi. | Buka halaman tracking tanpa login, masukkan nomor resi, lalu periksa informasi yang ditampilkan kepada pelanggan. |
+| 8 | Perhitungan biaya COD, pencatatan setoran per paket, pencegahan setoran ganda, dan rekap COD. | Buat paket COD, proses hingga Terkirim, catat setoran melalui Admin, lalu uji apakah setoran yang sama dapat dicatat kembali. |
+| 9 | Laporan pengiriman, pendapatan per zona, dan rekap COD berdasarkan periode dengan hak akses khusus Manajer. | Login Manajer, buka halaman laporan, gunakan filter tanggal, lalu uji pembatasan akses terhadap fitur khusus Manajer. |
+| 10 | Import CSV data kurir, pelanggan, dan paket historis serta penanganan data yang perlu diverifikasi. | Lakukan import CSV melalui Admin, kemudian periksa data yang berhasil diimpor dan data yang memerlukan verifikasi. |
+| 11 | Integrasi API Pusat Wilayah dan mekanisme fallback zona manual apabila API tidak tersedia atau kota tidak dikenal. | Uji pencarian kota melalui API dan periksa pilihan zona manual ketika API tidak tersedia atau kota tidak ditemukan. |
+| 12 | Autentikasi REST API kurir menggunakan Sanctum, validasi password minimal 8 karakter, kewajiban ganti password, dan logout. | Login melalui aplikasi Android, uji pergantian password, akses API menggunakan token, kemudian lakukan logout. |
+| 13 | Aplikasi Android menampilkan paket Dikirim milik kurir dan memungkinkan perubahan status menjadi Terkirim atau Gagal Kirim dengan catatan. | Login sebagai kurir, periksa daftar paket miliknya, kemudian uji perubahan status dan pengisian catatan gagal kirim. |
+| 14 | Aplikasi Android menampilkan daftar paket COD Terkirim dan total nominal COD yang belum disetor. | Buka menu COD pada aplikasi Android, kemudian cocokkan daftar paket dan total nominal COD dengan data pada server. |
 
-**Bukti pengujian yang telah dilakukan:**
+### Bukti Pengujian yang Telah Dilakukan
+
+- Pengujian kapasitas 20 paket aktif dan penolakan penugasan paket ke-21.
+- Pengujian gagal kirim pertama dan penugasan ulang.
+- Pengujian gagal kirim kedua dan penolakan penugasan ulang.
+- Pengujian proses Retur oleh Admin.
+- Pengujian sinkronisasi perubahan status dari Android ke website.
+- Pengujian pembatasan akses Manajer terhadap fitur khusus Admin.
+- Pengujian tampilan laporan pengiriman dan pendapatan Manajer.
+### Catatan Pengujian
+
+Langkah pengujian yang dapat digunakan sebagai persiapan demonstrasi:
+
+1. Login Admin dan input paket baru, kemudian periksa nomor resi serta validasi nomor telepon.
+2. Input paket Reguler dan Express, bandingkan perhitungan ongkir, ubah tarif zona, lalu periksa apakah ongkir paket lama tetap.
+3. Uji perubahan status paket dan pastikan sistem menolak perubahan status yang melompati tahapan.
+4. Ubah status paket melalui Admin dan Android, kemudian periksa riwayat perubahan.
+5. Uji dua kali gagal kirim, penugasan ulang setelah kegagalan pertama, dan proses Retur setelah kegagalan kedua.
+6. Uji penugasan 20 paket kepada kurir dan coba menugaskan paket ke-21. Uji juga kurir nonaktif.
+7. Buka halaman tracking tanpa login dan periksa informasi penerima yang ditampilkan.
+8. Buat paket COD, proses hingga Terkirim, catat setoran, lalu coba mencatat setoran yang sama kembali.
+9. Login Manajer, buka laporan dan gunakan filter tanggal. Periksa pembatasan hak akses.
+10. Impor CSV melalui Admin dan periksa hasil data yang berhasil diproses.
+11. Uji pencarian kota melalui API Pusat Wilayah dan periksa mekanisme fallback zona manual jika tersedia.
+12. Login melalui Android, uji pergantian password, autentikasi token, dan logout.
+13. Login sebagai kurir, periksa paket miliknya, lalu uji perubahan status Terkirim dan Gagal Kirim.
+14. Buka menu COD pada Android dan cocokkan daftar serta total COD dengan data server.
+
+### Bukti Pengujian yang Telah Dilakukan
 
 - Pengujian kapasitas 20 paket aktif dan penolakan paket ke-21.
 - Pengujian gagal kirim pertama dan penugasan ulang.
@@ -471,7 +488,7 @@ Daftar pemeriksaan penerimaan berdasarkan 14 butir wajib UKK RPL 2026/2027 Soal 
 
 Pengembangan sistem difokuskan untuk memenuhi 14 butir penerimaan utama pada soal UKK.
 
-Fitur opsional yang tidak menjadi prioritas pengembangan:
+Fitur opsional yang belum menjadi prioritas pengembangan:
 
 - Berat volumetrik.
 - Asuransi pengiriman opsional.
@@ -495,11 +512,11 @@ Untuk penggunaan pada server publik, konfigurasi environment, HTTPS, autentikasi
 - Kotlin: https://kotlinlang.org/docs/home.html
 - Retrofit: https://square.github.io/retrofit/
 
-### 2. Bantuan Pengembangan
+### 2. Bantuan AI
 
-Dalam proses pengembangan, bantuan AI digunakan sebagai sarana diskusi dan pendukung untuk memahami konsep pemrograman, menyusun solusi teknis, membantu debugging, serta merapikan dokumentasi.
+Selama proses pengerjaan proyek PKE, saya menggunakan AI sebagai teman diskusi untuk membantu memahami konsep pemrograman, mencari referensi kode, memperbaiki error, dan merapikan dokumentasi. AI juga membantu dalam beberapa bagian pengembangan Laravel, aplikasi Android, serta integrasi API menggunakan Retrofit.
 
-Penyesuaian kebutuhan sistem, implementasi aturan bisnis ekspedisi, pengembangan fitur, integrasi website dengan aplikasi Android, serta pengujian sistem dilakukan berdasarkan kebutuhan proyek Priangan Kilat Express dan ketentuan soal UKK.
+Namun, aturan bisnis seperti perhitungan ongkir, snapshot tarif, batas maksimal 20 paket kurir, dan hak akses setiap pengguna tetap saya sesuaikan dengan kebutuhan proyek. Saya juga melakukan pengujian secara langsung untuk memastikan fitur website dan aplikasi Android berjalan sesuai ketentuan UKK.
 
 ---
 

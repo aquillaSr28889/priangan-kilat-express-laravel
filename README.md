@@ -92,19 +92,15 @@ Buka file `.env`, kemudian sesuaikan konfigurasi database dengan MySQL lokal:
 APP_NAME="Priangan Kilat Express"
 APP_ENV=local
 APP_DEBUG=true
-APP_URL=http://localhost
+APP_URL=http://127.0.0.1:8000
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=nama_database_pke
+DB_DATABASE=db_pke_laravel
 DB_USERNAME=root
 DB_PASSWORD=
-```
 
-Ganti `nama_database_pke` sesuai nama database yang telah dibuat.
-
-Sesuaikan juga konfigurasi API eksternal yang digunakan oleh sistem apabila diperlukan. Jangan memasukkan API key, APP_KEY, atau password asli ke repository publik.
 
 ### 5. Jalankan migrasi database
 

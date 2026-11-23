@@ -210,6 +210,8 @@ Berikut akun yang dapat digunakan penguji untuk mencoba sistem Priangan Kilat Ex
 - **Password:** Sesuai password yang telah diatur oleh Admin.
 - **Keterangan:** Digunakan untuk menguji login, daftar paket, perubahan status pengiriman, riwayat, dan fitur COD.
 
+Akun kurir menggunakan kode kurir sebagai username. Password awal atau password baru ditentukan melalui fitur reset password oleh Admin pada aplikasi web. Kurir kemudian menggunakan password tersebut untuk login melalui aplikasi Android.
+
 ### 4. Kurir Pengujian Batas 20 Paket (Aplikasi Android)
 
 - **Kode Kurir:** `KUR-04`

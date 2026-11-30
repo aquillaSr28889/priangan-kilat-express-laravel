@@ -2,7 +2,7 @@
 
 **Sistem Informasi Manajemen Ekspedisi Berbasis Web dan Android**
 
-Repository: https://github.com/aquillaSr28889/priangan-kilat-express-laravel
+Repository: https://github.com/aquillaSr28889/ukk-ekspedisi
 
 ---
 
@@ -55,13 +55,13 @@ Berikut langkah-langkah untuk menjalankan website Priangan Kilat Express di komp
 Buka terminal atau Command Prompt, kemudian jalankan:
 
 ```bash
-git clone https://github.com/aquillaSr28889/priangan-kilat-express-laravel.git
+git clone https://github.com/aquillaSr28889/ukk-ekspedisi.git
 ```
 
 Masuk ke folder proyek:
 
 ```bash
-cd priangan-kilat-express-laravel
+cd ukk-ekspedisi
 ```
 
 ### 3. Instal dependensi Laravel
@@ -100,7 +100,7 @@ DB_PORT=3306
 DB_DATABASE=db_pke_laravel
 DB_USERNAME=root
 DB_PASSWORD=
-
+```
 
 ### 5. Jalankan migrasi database
 
@@ -151,7 +151,7 @@ Buka project Android melalui Android Studio.
 
 Cari file `ApiClient.kt`, kemudian sesuaikan alamat server dengan IP laptop.
 
-Konfigurasi IP laptop saat ini:
+Konfigurasi IP laptop saat dokumentasi ini dibuat:
 
 ```kotlin
 private const val BASE_URL = "http://10.23.5.102:8000/api/"
@@ -191,13 +191,13 @@ Berikut akun yang dapat digunakan penguji untuk mencoba sistem Priangan Kilat Ex
 ### 1. Admin (Website)
 
 - **Username:** `admin`
-- **Password:** `Admin12345`
+- **Password:** Diberikan secara terpisah kepada penguji.
 - **Keterangan:** Mengelola data pelanggan, kurir, paket, penugasan, import CSV, dan setoran COD.
 
 ### 2. Manajer (Website)
 
 - **Username:** `manajer`
-- **Password:** `Manajer12345`
+- **Password:** Diberikan secara terpisah kepada penguji.
 - **Keterangan:** Mengelola tarif zona dan melihat laporan pengiriman, pendapatan, serta rekap COD.
 
 ### 3. Kurir (Aplikasi Android)
@@ -304,11 +304,12 @@ Bagian penting meliputi:
 
 ### 8. Dokumentasi dan APK
 
-Dokumentasi dan file pendukung proyek ditempatkan pada folder berikut apabila sudah tersedia di repository:
+Dokumentasi diagram proyek tersimpan pada folder berikut di repository:
 
-- `docs/erd/` — Diagram ERD.
-- `docs/uml/` — State Diagram dan dokumentasi UML.
-- `apk/` — File APK aplikasi kurir.
+- `docs/diagram/ERD_PKE.png` — Entity Relationship Diagram (ERD).
+- `docs/diagram/State_Diagram_PKE.png` — State Diagram Status Paket.
+
+Source code aplikasi Android dikelola melalui project Android Studio. File APK dapat ditambahkan ke repository apabila folder dan berkas APK sudah disiapkan.
 
 # 7. Keputusan dan Aturan Sistem
 
@@ -422,63 +423,121 @@ Informasi pribadi penerima dibatasi. Nomor telepon ditampilkan dalam bentuk ters
 
 Autentikasi API kurir menggunakan Laravel Sanctum.
 
-# 8. Lembar Self-Check
+# 8. Self-Check – 14 Butir Wajib UKK
 
 Daftar pemeriksaan penerimaan berdasarkan 14 butir wajib UKK RPL 2026/2027 Soal 2 Varian B (Ekspedisi).
 
-| No. | Butir Penilaian | Langkah Pengujian |
-| 1 | Input paket baru, nomor resi otomatis unik, dan validasi nomor telepon. | Login Admin, input paket baru, periksa nomor resi yang dihasilkan, lalu uji validasi nomor telepon. |
-| 2 | Perhitungan ongkir berdasarkan zona dan berat, pembulatan minimal 1 kg, Express +50%, biaya COD 2% minimal Rp2.000, serta snapshot tarif. | Input paket Reguler dan Express, periksa perhitungan ongkir dan COD, ubah tarif zona melalui Manajer, lalu pastikan ongkir paket lama tidak berubah. |
-| 3 | Perubahan status paket sesuai tahapan, tidak dapat melompati proses, serta Terkirim dan Retur sebagai status akhir. | Uji perubahan status paket dari Diterima, Transit, Dikirim, hingga Terkirim atau Gagal Kirim dan Retur. |
-| 4 | Riwayat perubahan status paket mencatat waktu dan pelaku perubahan. | Ubah status paket melalui Admin dan aplikasi Android, kemudian periksa riwayat perubahan paket. |
-| 5 | Gagal kirim maksimal dua kali, penugasan ulang setelah kegagalan pertama, dan proses Retur setelah kegagalan kedua. | Uji gagal kirim pertama, lakukan penugasan ulang, lalu uji gagal kirim kedua dan pastikan paket hanya dapat diproses menjadi Retur. |
-| 6 | Pembatasan kapasitas kurir maksimal 20 paket berstatus Dikirim dan larangan penugasan kepada kurir nonaktif. | Tugaskan 20 paket kepada KUR-04, kemudian coba tugaskan paket ke-21 dan periksa penolakan sistem. Uji juga penugasan kepada kurir nonaktif. |
-| 7 | Tracking publik tanpa login dengan penyamaran nomor telepon penerima dan pembatasan informasi pribadi. | Buka halaman tracking tanpa login, masukkan nomor resi, lalu periksa informasi yang ditampilkan kepada pelanggan. |
-| 8 | Perhitungan biaya COD, pencatatan setoran per paket, pencegahan setoran ganda, dan rekap COD. | Buat paket COD, proses hingga Terkirim, catat setoran melalui Admin, lalu uji apakah setoran yang sama dapat dicatat kembali. |
-| 9 | Laporan pengiriman, pendapatan per zona, dan rekap COD berdasarkan periode dengan hak akses khusus Manajer. | Login Manajer, buka halaman laporan, gunakan filter tanggal, lalu uji pembatasan akses terhadap fitur khusus Manajer. |
-| 10 | Import CSV data kurir, pelanggan, dan paket historis serta penanganan data yang perlu diverifikasi. | Lakukan import CSV melalui Admin, kemudian periksa data yang berhasil diimpor dan data yang memerlukan verifikasi. |
-| 11 | Integrasi API Pusat Wilayah dan mekanisme fallback zona manual apabila API tidak tersedia atau kota tidak dikenal. | Uji pencarian kota melalui API dan periksa pilihan zona manual ketika API tidak tersedia atau kota tidak ditemukan. |
-| 12 | Autentikasi REST API kurir menggunakan Sanctum, validasi password minimal 8 karakter, kewajiban ganti password, dan logout. | Login melalui aplikasi Android, uji pergantian password, akses API menggunakan token, kemudian lakukan logout. |
-| 13 | Aplikasi Android menampilkan paket Dikirim milik kurir dan memungkinkan perubahan status menjadi Terkirim atau Gagal Kirim dengan catatan. | Login sebagai kurir, periksa daftar paket miliknya, kemudian uji perubahan status dan pengisian catatan gagal kirim. |
-| 14 | Aplikasi Android menampilkan daftar paket COD Terkirim dan total nominal COD yang belum disetor. | Buka menu COD pada aplikasi Android, kemudian cocokkan daftar paket dan total nominal COD dengan data pada server. |
+### 1. Input Paket Baru
 
-### Bukti Pengujian yang Telah Dilakukan
+**Butir Penilaian:**  
+Input paket baru, nomor resi otomatis unik, dan validasi nomor telepon.
 
-- Pengujian kapasitas 20 paket aktif dan penolakan penugasan paket ke-21.
-- Pengujian gagal kirim pertama dan penugasan ulang.
-- Pengujian gagal kirim kedua dan penolakan penugasan ulang.
-- Pengujian proses Retur oleh Admin.
-- Pengujian sinkronisasi perubahan status dari Android ke website.
-- Pengujian pembatasan akses Manajer terhadap fitur khusus Admin.
-- Pengujian tampilan laporan pengiriman dan pendapatan Manajer.
-### Catatan Pengujian
+**Langkah Pengujian:**  
+Login Admin, input paket baru, periksa nomor resi yang dihasilkan, lalu uji validasi nomor telepon.
 
-Langkah pengujian yang dapat digunakan sebagai persiapan demonstrasi:
+### 2. Perhitungan Ongkos Kirim
 
-1. Login Admin dan input paket baru, kemudian periksa nomor resi serta validasi nomor telepon.
-2. Input paket Reguler dan Express, bandingkan perhitungan ongkir, ubah tarif zona, lalu periksa apakah ongkir paket lama tetap.
-3. Uji perubahan status paket dan pastikan sistem menolak perubahan status yang melompati tahapan.
-4. Ubah status paket melalui Admin dan Android, kemudian periksa riwayat perubahan.
-5. Uji dua kali gagal kirim, penugasan ulang setelah kegagalan pertama, dan proses Retur setelah kegagalan kedua.
-6. Uji penugasan 20 paket kepada kurir dan coba menugaskan paket ke-21. Uji juga kurir nonaktif.
-7. Buka halaman tracking tanpa login dan periksa informasi penerima yang ditampilkan.
-8. Buat paket COD, proses hingga Terkirim, catat setoran, lalu coba mencatat setoran yang sama kembali.
-9. Login Manajer, buka laporan dan gunakan filter tanggal. Periksa pembatasan hak akses.
-10. Impor CSV melalui Admin dan periksa hasil data yang berhasil diproses.
-11. Uji pencarian kota melalui API Pusat Wilayah dan periksa mekanisme fallback zona manual jika tersedia.
-12. Login melalui Android, uji pergantian password, autentikasi token, dan logout.
-13. Login sebagai kurir, periksa paket miliknya, lalu uji perubahan status Terkirim dan Gagal Kirim.
-14. Buka menu COD pada Android dan cocokkan daftar serta total COD dengan data server.
+**Butir Penilaian:**  
+Perhitungan ongkir berdasarkan zona dan berat, pembulatan minimal 1 kg, Express +50%, biaya COD 2% minimal Rp2.000, serta snapshot tarif.
 
-### Bukti Pengujian yang Telah Dilakukan
+**Langkah Pengujian:**  
+Input paket Reguler dan Express, periksa perhitungan ongkir dan COD, ubah tarif zona melalui Manajer, lalu pastikan ongkir paket lama tidak berubah.
 
-- Pengujian kapasitas 20 paket aktif dan penolakan paket ke-21.
-- Pengujian gagal kirim pertama dan penugasan ulang.
-- Pengujian gagal kirim kedua dan penolakan penugasan ulang.
-- Pengujian proses Retur oleh Admin.
-- Pengujian sinkronisasi perubahan status dari Android ke website.
-- Pengujian pembatasan akses Manajer terhadap fitur khusus Admin.
-- Pengujian tampilan laporan pengiriman dan pendapatan Manajer.
+### 3. Perubahan Status Paket
+
+**Butir Penilaian:**  
+Perubahan status paket sesuai tahapan, tidak dapat melompati proses, serta Terkirim dan Retur sebagai status akhir.
+
+**Langkah Pengujian:**  
+Uji perubahan status paket dari Diterima, Transit, Dikirim, hingga Terkirim atau Gagal Kirim dan Retur.
+
+### 4. Riwayat Perubahan Status
+
+**Butir Penilaian:**  
+Riwayat perubahan status paket mencatat waktu dan pelaku perubahan.
+
+**Langkah Pengujian:**  
+Ubah status paket melalui Admin dan aplikasi Android, kemudian periksa riwayat perubahan paket.
+
+### 5. Batas Maksimal Gagal Kirim
+
+**Butir Penilaian:**  
+Gagal kirim maksimal dua kali, penugasan ulang setelah kegagalan pertama, dan proses Retur setelah kegagalan kedua.
+
+**Langkah Pengujian:**  
+Uji gagal kirim pertama, lakukan penugasan ulang, lalu uji gagal kirim kedua dan pastikan paket hanya dapat diproses menjadi Retur.
+
+### 6. Pembatasan Kapasitas Kurir
+
+**Butir Penilaian:**  
+Pembatasan kapasitas kurir maksimal 20 paket berstatus Dikirim dan larangan penugasan kepada kurir nonaktif.
+
+**Langkah Pengujian:**  
+Tugaskan 20 paket kepada KUR-04, kemudian coba tugaskan paket ke-21 dan periksa penolakan sistem. Uji juga penugasan kepada kurir nonaktif.
+
+### 7. Tracking Publik
+
+**Butir Penilaian:**  
+Tracking publik tanpa login dengan penyamaran nomor telepon penerima dan pembatasan informasi pribadi.
+
+**Langkah Pengujian:**  
+Buka halaman tracking tanpa login, masukkan nomor resi, lalu periksa informasi yang ditampilkan kepada pelanggan.
+
+### 8. Pengelolaan COD
+
+**Butir Penilaian:**  
+Perhitungan biaya COD, pencatatan setoran per paket, pencegahan setoran ganda, dan rekap COD.
+
+**Langkah Pengujian:**  
+Buat paket COD, proses hingga Terkirim, catat setoran melalui Admin, lalu uji apakah setoran yang sama dapat dicatat kembali.
+
+### 9. Laporan Manajer
+
+**Butir Penilaian:**  
+Laporan pengiriman, pendapatan per zona, dan rekap COD berdasarkan periode dengan hak akses khusus Manajer.
+
+**Langkah Pengujian:**  
+Login Manajer, buka halaman laporan, gunakan filter tanggal, lalu uji pembatasan akses terhadap fitur khusus Manajer.
+
+### 10. Import Data CSV
+
+**Butir Penilaian:**  
+Import CSV data kurir, pelanggan, dan paket historis serta penanganan data yang perlu diverifikasi.
+
+**Langkah Pengujian:**  
+Lakukan import CSV melalui Admin, kemudian periksa data yang berhasil diimpor dan data yang memerlukan verifikasi.
+
+### 11. Integrasi API Pusat Wilayah
+
+**Butir Penilaian:**  
+Integrasi API Pusat Wilayah dan mekanisme fallback zona manual apabila API tidak tersedia atau kota tidak dikenal.
+
+**Langkah Pengujian:**  
+Uji pencarian kota melalui API dan periksa pilihan zona manual ketika API tidak tersedia atau kota tidak ditemukan.
+
+### 12. Autentikasi REST API Kurir
+
+**Butir Penilaian:**  
+Autentikasi REST API kurir menggunakan Sanctum, validasi password minimal 8 karakter, kewajiban ganti password, dan logout.
+
+**Langkah Pengujian:**  
+Login melalui aplikasi Android, uji pergantian password, akses API menggunakan token, kemudian lakukan logout.
+
+### 13. Fitur Pengiriman pada Android
+
+**Butir Penilaian:**  
+Aplikasi Android menampilkan paket Dikirim milik kurir dan memungkinkan perubahan status menjadi Terkirim atau Gagal Kirim dengan catatan.
+
+**Langkah Pengujian:**  
+Login sebagai kurir, periksa daftar paket miliknya, kemudian uji perubahan status dan pengisian catatan gagal kirim.
+
+### 14. Fitur COD pada Android
+
+**Butir Penilaian:**  
+Aplikasi Android menampilkan daftar paket COD Terkirim dan total nominal COD yang belum disetor.
+
+**Langkah Pengujian:**  
+Buka menu COD pada aplikasi Android, kemudian cocokkan daftar paket dan total nominal COD dengan data pada server.
 
 # 9. Belum Selesai / Keterbatasan
 
@@ -520,4 +579,4 @@ Namun, aturan bisnis seperti perhitungan ongkir, snapshot tarif, batas maksimal 
 
 *Sistem Informasi Manajemen Ekspedisi Berbasis Web dan Android*
 
-Repository: https://github.com/aquillaSr28889/priangan-kilat-express-laravel
+Repository: https://github.com/aquillaSr28889/ukk-ekspedisi
